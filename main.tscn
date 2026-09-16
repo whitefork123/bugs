@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://do2knod43h82y"]
 
 [ext_resource type="Script" uid="uid://duatdtngdyx4v" path="res://螳螂.gd" id="1_ig7tw"]
+[ext_resource type="Texture2D" uid="uid://dxppfgywx6eri" path="res://icon.svg" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ig7tw"]
 load_path = "res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"
@@ -11,24 +13,53 @@ size = Vector2(54, 86)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(1152, 50)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1bvp3"]
+size = Vector2(50, 50)
+
 [node name="Main" type="Node2D" unique_id=1179938990]
 
 [node name="螳螂" type="CharacterBody2D" parent="." unique_id=216393047]
-position = Vector2(413, 476)
+position = Vector2(403, 478)
 script = ExtResource("1_ig7tw")
 
 [node name="Sprite2D" type="Sprite2D" parent="螳螂" unique_id=627031223]
-position = Vector2(9, -65)
+position = Vector2(3, -4)
 texture = SubResource("CompressedTexture2D_ig7tw")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="螳螂" unique_id=1285005289]
-position = Vector2(82, -59)
+position = Vector2(-1, -5)
 shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="Polygon2D" type="Polygon2D" parent="螳螂" unique_id=68010067]
+
+[node name="ProgressBar" type="ProgressBar" parent="螳螂" unique_id=30898799]
+offset_left = -65.0
+offset_top = -99.0
+offset_right = 58.0
+offset_bottom = -68.0
+value = 100.0
 
 [node name="ground" type="StaticBody2D" parent="." unique_id=19014816]
 position = Vector2(576, 600)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ground" unique_id=737135961]
 shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="Boss" type="CharacterBody2D" parent="." unique_id=1223688250]
+position = Vector2(659, 257)
+script = ExtResource("2_h2yge")
+
+[node name="Sprite2D" type="Sprite2D" parent="Boss" unique_id=2106754500]
+position = Vector2(0, 4)
+texture = ExtResource("2_0xm2m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Boss" unique_id=473782635]
+shape = SubResource("RectangleShape2D_1bvp3")
+
+[node name="ProgressBar" type="ProgressBar" parent="Boss" unique_id=993837061]
+offset_left = -54.0
+offset_top = -92.0
+offset_right = 67.0
+offset_bottom = -65.0
+value = 100.0
+exp_edit = true
