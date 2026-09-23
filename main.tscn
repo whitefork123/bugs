@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://duatdtngdyx4v" path="res://螳螂.gd" id="1_ig7tw"]
 [ext_resource type="Texture2D" uid="uid://dxppfgywx6eri" path="res://icon.svg" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
+[ext_resource type="Script" uid="uid://clu0mxwf5tykn" path="res://蜻蜓.gd" id="4_1bvp3"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ig7tw"]
 load_path = "res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"
@@ -10,11 +11,34 @@ load_path = "res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.cte
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_g4v7s"]
+animations = [{
+"frames": [],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"idel",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"new_animation",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"new_animation_1",
+"speed": 5.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(1152, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1bvp3"]
-size = Vector2(50, 50)
+size = Vector2(31, 55)
 
 [node name="Main" type="Node2D" unique_id=1179938990]
 
@@ -39,6 +63,12 @@ offset_right = 58.0
 offset_bottom = -68.0
 value = 100.0
 
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="螳螂" unique_id=553481123]
+position = Vector2(-1113.75, -169.75003)
+scale = Vector2(1.1350911, 1.175293)
+sprite_frames = SubResource("SpriteFrames_g4v7s")
+animation = &"attack"
+
 [node name="ground" type="StaticBody2D" parent="." unique_id=19014816]
 position = Vector2(576, 600)
 
@@ -57,6 +87,27 @@ texture = ExtResource("2_0xm2m")
 shape = SubResource("RectangleShape2D_1bvp3")
 
 [node name="ProgressBar" type="ProgressBar" parent="Boss" unique_id=993837061]
+offset_left = -54.0
+offset_top = -92.0
+offset_right = 67.0
+offset_bottom = -65.0
+value = 100.0
+exp_edit = true
+
+[node name="蜻蜓" type="CharacterBody2D" parent="." unique_id=1770639912]
+position = Vector2(831, 321)
+script = ExtResource("4_1bvp3")
+
+[node name="Sprite2D" type="Sprite2D" parent="蜻蜓" unique_id=1177884372]
+position = Vector2(6, 2)
+scale = Vector2(1, 0.9765625)
+texture = ExtResource("2_0xm2m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="蜻蜓" unique_id=514203709]
+position = Vector2(-4, 11)
+shape = SubResource("RectangleShape2D_1bvp3")
+
+[node name="ProgressBar" type="ProgressBar" parent="蜻蜓" unique_id=1095968230]
 offset_left = -54.0
 offset_top = -92.0
 offset_right = 67.0
