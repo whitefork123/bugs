@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dppd8sy2f0mf8"
-path="res://.godot/imported/螳螂.png-6ce3bf7514045d663a73ee32dd32a97f.ctex"
+uid="uid://bllhkrtyst1wf"
+path="res://.godot/imported/hit_1.png-8f2f4a0b08f9521a4c2566ee8a5ef7c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://圖片/螳螂.png"
-dest_files=["res://.godot/imported/螳螂.png-6ce3bf7514045d663a73ee32dd32a97f.ctex"]
+source_file="res://圖片/圖片/hit_1.png"
+dest_files=["res://.godot/imported/hit_1.png-8f2f4a0b08f9521a4c2566ee8a5ef7c5.ctex"]
 
 [params]
 
