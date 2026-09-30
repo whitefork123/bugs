@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+signal enemy_died
+
 const SPEED = 80.0
 const ATTACK_DISTANCE = 70.0
 const ATTACK_DAMAGE = 10
@@ -105,4 +107,5 @@ func take_damage(damage):
 
 func die():
 	print("Boss 被擊敗！")
+	enemy_died.emit()
 	queue_free()
