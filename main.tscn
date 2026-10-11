@@ -3,78 +3,26 @@
 [ext_resource type="Script" uid="uid://duatdtngdyx4v" path="res://螳螂.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bjwimjttnj4et" path="res://main.gd" id="1_lquwl"]
 [ext_resource type="Texture2D" uid="uid://dxppfgywx6eri" path="res://icon.svg" id="2_0xm2m"]
-[ext_resource type="Texture2D" uid="uid://d4h5ot68glp2a" path="res://圖片/圖片/idel_6.png" id="2_4c57u"]
 [ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
-[ext_resource type="Texture2D" uid="uid://cil15uc8rdb46" path="res://圖片/圖片/attack_1.png" id="2_vivmo"]
-[ext_resource type="Texture2D" uid="uid://c648qq47nqtcy" path="res://圖片/圖片/attack_2.png" id="3_2cqfq"]
-[ext_resource type="Texture2D" uid="uid://ek2esqpdt7kv" path="res://圖片/圖片/idel_4.png" id="3_efxa6"]
 [ext_resource type="Script" uid="uid://clu0mxwf5tykn" path="res://蜻蜓.gd" id="4_1bvp3"]
-[ext_resource type="Texture2D" uid="uid://dogk53v1jlj5d" path="res://圖片/圖片/idel_5.png" id="4_dg77c"]
-[ext_resource type="Texture2D" uid="uid://rgloarernuhr" path="res://圖片/圖片/attack_3.png" id="4_yaehf"]
-[ext_resource type="Texture2D" uid="uid://ck55lkt8g67ij" path="res://圖片/圖片/attack_4.png" id="5_074og"]
-[ext_resource type="Texture2D" uid="uid://cyoxx2em7u83m" path="res://圖片/圖片/idel_3.png" id="5_ycdy4"]
-[ext_resource type="Texture2D" uid="uid://60x4ff534wuk" path="res://圖片/圖片/attack_5.png" id="6_cegan"]
 [ext_resource type="Texture2D" uid="uid://dtkqqdt1ux40f" path="res://圖片/圖片/idel_1.png" id="6_w48qg"]
-[ext_resource type="Texture2D" uid="uid://c3xuwjaej60mc" path="res://圖片/圖片/idel_2.png" id="7_vivmo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_g4v7s"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_2cqfq"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_vivmo")
-}, {
-"duration": 1.0,
-"texture": ExtResource("3_2cqfq")
-}, {
-"duration": 1.0,
-"texture": ExtResource("4_yaehf")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_074og")
-}, {
-"duration": 1.0,
-"texture": ExtResource("6_cegan")
-}],
-"loop": 1,
-"name": &"attack",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("2_4c57u")
-}, {
-"duration": 1.0,
-"texture": ExtResource("3_efxa6")
-}, {
-"duration": 1.0,
-"texture": ExtResource("4_dg77c")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_ycdy4")
-}, {
-"duration": 1.0,
 "texture": ExtResource("6_w48qg")
-}, {
-"duration": 1.0,
-"texture": ExtResource("7_vivmo")
 }],
-"loop": 1,
-"name": &"idel",
-"speed": 8.0
-}, {
-"frames": [],
 "loop": 1,
 "name": &"new_animation",
 "speed": 5.0
-}, {
-"frames": [],
-"loop": 1,
-"name": &"new_animation_1",
-"speed": 5.0
 }]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yf5fn"]
+size = Vector2(60, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(1152, 50)
@@ -167,10 +115,18 @@ offset_bottom = -68.0
 value = 100.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="螳螂" unique_id=553481123]
-position = Vector2(4, -4.000046)
-scale = Vector2(1.1350911, 1.175293)
-sprite_frames = SubResource("SpriteFrames_g4v7s")
-animation = &"idel"
+position = Vector2(4.0000186, -4.000046)
+scale = Vector2(1.1320761, 1.175293)
+sprite_frames = SubResource("SpriteFrames_2cqfq")
+animation = &"new_animation"
+flip_h = true
+
+[node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="螳螂/AttackArea" unique_id=1070810471]
+position = Vector2(50, 0)
+shape = SubResource("RectangleShape2D_yf5fn")
 
 [node name="ground" type="StaticBody2D" parent="." unique_id=19014816]
 position = Vector2(576, 600)
@@ -180,6 +136,7 @@ shape = SubResource("RectangleShape2D_h2yge")
 
 [node name="boss" type="CharacterBody2D" parent="." unique_id=1223688250]
 position = Vector2(659, 257)
+collision_layer = 3
 script = ExtResource("2_h2yge")
 
 [node name="Sprite2D" type="Sprite2D" parent="boss" unique_id=2106754500]
@@ -199,6 +156,7 @@ exp_edit = true
 
 [node name="蜻蜓" type="CharacterBody2D" parent="." unique_id=1770639912]
 position = Vector2(1200, 100)
+collision_layer = 3
 script = ExtResource("4_1bvp3")
 
 [node name="Sprite2D" type="Sprite2D" parent="蜻蜓" unique_id=1177884372]

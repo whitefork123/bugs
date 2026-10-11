@@ -20,6 +20,12 @@ config/icon="res://icon.svg"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+movie_writer/movie_file="C:/Users/user/OneDrive/文件/bugs/test fiml/test.ogv"
+movie_writer/disable_vsync=true
+movie_writer/fps=120
+
 [input]
 
 move_left={

@@ -13,19 +13,31 @@ var health = 100
 
 var h_was_pressed = false
 var j_was_pressed = false
+var attack_cooldown = 0.4
+var attack_timer = 0.0
 var shift_was_pressed = false
 
 var perfect_block_timer = 0.0
 var counter_timer = 0.0
 
 @onready var health_bar = $ProgressBar
+@onready var attack_area = get_node_or_null("AttackArea")
 
 
 func _ready():
 	add_to_group("player")
+	print("目前玩家節點：", get_path())
+	print("找到的攻擊區域：", attack_area)
+	print("Player 路徑：", get_path())
+	print("AttackArea：", attack_area)
+	for child in get_children():
+		print("玩家子節點：", child.name)
 
 
 func _physics_process(delta):
+
+	if attack_timer > 0:
+		attack_timer -= delta
 	# 重力
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
@@ -73,18 +85,30 @@ func _physics_process(delta):
 	move_and_slide()
 
 
+
 func attack_boss():
-	var bosses = get_tree().get_nodes_in_group("boss")
+	if attack_area == null:
+		print("錯誤：找不到 AttackArea")
+		return
+
+	if attack_timer > 0:
+		return
+
+	attack_timer = attack_cooldown
+
+	var bodies = attack_area.get_overlapping_bodies()
 
 	var closest_boss = null
-	var closest_distance = 100.0
+	var closest_distance = INF
 
-	for boss in bosses:
-		var distance = global_position.distance_to(boss.global_position)
+	for body in bodies:
+		if body.is_in_group("boss"):
+			var distance = global_position.distance_to(body.global_position)
 
-		if distance <= closest_distance:
-			closest_boss = boss
-			closest_distance = distance
+			if distance < closest_distance:
+				closest_boss = body
+				closest_distance = distance
+
 
 	if closest_boss != null:
 		if counter_timer > 0:
@@ -94,6 +118,8 @@ func attack_boss():
 		else:
 			closest_boss.take_damage(10)
 			print("玩家攻擊 Boss！")
+	else:
+		print("攻擊沒有命中 BOSS！")
 
 func try_perfect_block():
 	if perfect_block_timer > 0:
