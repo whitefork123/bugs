@@ -4,20 +4,60 @@
 [ext_resource type="Script" uid="uid://bjwimjttnj4et" path="res://main.gd" id="1_lquwl"]
 [ext_resource type="Texture2D" uid="uid://dxppfgywx6eri" path="res://icon.svg" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
+[ext_resource type="Texture2D" uid="uid://gyh6y1rwbovr" path="res://圖片/圖片/block_1.png" id="3_efxa6"]
 [ext_resource type="Script" uid="uid://clu0mxwf5tykn" path="res://蜻蜓.gd" id="4_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://v2rkab0c2v3g" path="res://圖片/圖片/block_2.png" id="4_dg77c"]
+[ext_resource type="Texture2D" uid="uid://ie6bdl18crdd" path="res://圖片/圖片/block_3.png" id="5_ycdy4"]
+[ext_resource type="Texture2D" uid="uid://blov7rhrqp12" path="res://圖片/圖片/block_4.png" id="6_vivmo"]
 [ext_resource type="Texture2D" uid="uid://dtkqqdt1ux40f" path="res://圖片/圖片/idel_1.png" id="6_w48qg"]
+[ext_resource type="Texture2D" uid="uid://c44yatuve6xhe" path="res://圖片/圖片/block_5.png" id="7_2cqfq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_2cqfq"]
 animations = [{
+"frames": [],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_efxa6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_dg77c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_ycdy4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_vivmo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_2cqfq")
+}],
+"loop": 1,
+"name": &"block",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("6_w48qg")
 }],
 "loop": 1,
-"name": &"new_animation",
+"name": &"idel",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"run",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"walk",
 "speed": 5.0
 }]
 
@@ -118,7 +158,7 @@ value = 100.0
 position = Vector2(4.0000186, -4.000046)
 scale = Vector2(1.1320761, 1.175293)
 sprite_frames = SubResource("SpriteFrames_2cqfq")
-animation = &"new_animation"
+animation = &"block"
 flip_h = true
 
 [node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
