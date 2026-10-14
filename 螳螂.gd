@@ -3,6 +3,7 @@ extends CharacterBody2D
 const SPEED = 300.0
 const JUMP_FORCE = -500.0
 const GRAVITY = 1200.0
+var attack_direction = Vector2.RIGHT
 
 const PERFECT_BLOCK_TIME = 0.25
 const COUNTER_TIME = 1.0
@@ -16,7 +17,7 @@ var j_was_pressed = false
 var attack_cooldown = 0.4
 var attack_timer = 0.0
 var shift_was_pressed = false
-
+var facing_direction = 1
 var perfect_block_timer = 0.0
 var counter_timer = 0.0
 
@@ -35,6 +36,8 @@ func _ready():
 
 
 func _physics_process(delta):
+	if Input.is_action_pressed("attack_up"):
+		attack_direction = Vector2.UP
 
 	if attack_timer > 0:
 		attack_timer -= delta
@@ -47,6 +50,9 @@ func _physics_process(delta):
 
 	if direction != 0:
 		velocity.x = direction * SPEED
+		facing_direction = int(sign(direction))
+
+
 	else:
 		velocity.x = 0
 
@@ -87,6 +93,14 @@ func _physics_process(delta):
 
 
 func attack_boss():
+	if attack_direction == Vector2.UP:
+		attack_area.position = Vector2(0, -40)
+	elif attack_direction == Vector2.DOWN:
+		attack_area.position = Vector2(0, 40)
+	elif attack_direction == Vector2.LEFT:
+		attack_area.position = Vector2(-40, 0)
+	else:
+		attack_area.position = Vector2(40, 0)
 	if attack_area == null:
 		print("錯誤：找不到 AttackArea")
 		return
@@ -97,12 +111,13 @@ func attack_boss():
 	attack_timer = attack_cooldown
 
 	var bodies = attack_area.get_overlapping_bodies()
+	print("攻擊區域偵測到：", bodies)
 
 	var closest_boss = null
 	var closest_distance = INF
 
 	for body in bodies:
-		if body.is_in_group("boss"):
+		if body.is_in_group("boss") or body.is_in_group("enemies"):
 			var distance = global_position.distance_to(body.global_position)
 
 			if distance < closest_distance:
