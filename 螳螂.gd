@@ -8,6 +8,21 @@ var attack_direction = Vector2.RIGHT
 const PERFECT_BLOCK_TIME = 0.25
 const COUNTER_TIME = 1.0
 const COUNTER_DAMAGE = 20
+const DASH_SPEED = 700.0
+const DASH_DURATION = 0.18
+const DASH_COOLDOWN = 0.8
+const DASH_DAMAGE = 20
+const HIT_STOP_DURATION = 0.05
+const DASH_INVINCIBLE_DURATION = 0.18
+var dash_invincible_timer = 0.0
+var hit_stop_timer = 0.0
+
+var is_dashing = false
+var dash_timer = 0.0
+var dash_cooldown_timer = 0.0
+var dash_direction = 1
+var ctrl_was_pressed = false
+var dash_hit_done = false
 
 var max_health = 100
 var health = 100
@@ -36,26 +51,65 @@ func _ready():
 
 
 func _physics_process(delta):
+	# 命中停頓計時
+	if hit_stop_timer > 0:
+		hit_stop_timer -= delta
+		return
+
+	# 更新衝刺冷卻
+	if dash_cooldown_timer > 0:
+		dash_cooldown_timer -= delta
+	if dash_invincible_timer > 0:
+		dash_invincible_timer -= delta
+
+	# 更新衝刺時間
+	if is_dashing:
+		dash_timer -= delta
+
+		if dash_timer <= 0:
+			is_dashing = false
+
+	# Ctrl 發動衝刺
+	var ctrl_pressed = Input.is_key_pressed(KEY_CTRL)
+
+	if ctrl_pressed and not ctrl_was_pressed:
+		if not is_dashing and dash_cooldown_timer <= 0:
+			is_dashing = true
+			dash_timer = DASH_DURATION
+			dash_cooldown_timer = DASH_COOLDOWN
+			dash_direction = facing_direction
+			dash_hit_done = false
+			print("衝刺刺擊開始！")
+
+	ctrl_was_pressed = ctrl_pressed
+	# 記住最後按下的攻擊方向
 	if Input.is_action_pressed("attack_up"):
 		attack_direction = Vector2.UP
-
+	elif Input.is_action_pressed("attack_down"):
+		attack_direction = Vector2.DOWN
+	elif Input.is_action_pressed("attack_left"):
+		attack_direction = Vector2.LEFT
+	elif Input.is_action_pressed("attack_right"):
+		attack_direction = Vector2.RIGHT
 	if attack_timer > 0:
 		attack_timer -= delta
 	# 重力
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
 
-	# 左右移動
+	# 左右移動與衝刺
 	var direction = Input.get_axis("move_left", "move_right")
 
 	if direction != 0:
-		velocity.x = direction * SPEED
 		facing_direction = int(sign(direction))
 
-
+	if is_dashing:
+		velocity.x = dash_direction * DASH_SPEED
 	else:
-		velocity.x = 0
-
+		if direction != 0:
+			velocity.x = direction * SPEED
+		else:
+			velocity.x = 0
 	# 跳躍
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_FORCE
@@ -89,6 +143,9 @@ func _physics_process(delta):
 	j_was_pressed = Input.is_key_pressed(KEY_J)
 
 	move_and_slide()
+	# 衝刺期間進行一次刺擊
+	if is_dashing and not dash_hit_done:
+		dash_attack()
 
 
 
@@ -136,6 +193,27 @@ func attack_boss():
 	else:
 		print("攻擊沒有命中 BOSS！")
 
+func dash_attack():
+	if attack_area == null:
+		return
+
+	# 將攻擊區域放到衝刺前方
+	attack_area.position = Vector2(40 * dash_direction, 0)
+
+	# 偵測攻擊區域內的敵人
+	var bodies = attack_area.get_overlapping_bodies()
+
+	for body in bodies:
+		if body.is_in_group("boss") or body.is_in_group("enemies"):
+			if body.has_method("take_damage"):
+				body.take_damage(DASH_DAMAGE)
+				print("衝刺刺擊命中！造成 ", DASH_DAMAGE, " 點傷害！")
+				dash_hit_done = true
+				hit_stop_timer = HIT_STOP_DURATION
+				dash_invincible_timer = DASH_INVINCIBLE_DURATION
+				print("命中停頓觸發！")
+				return
+
 func try_perfect_block():
 	if perfect_block_timer > 0:
 		perfect_block_timer = 0
@@ -147,6 +225,10 @@ func try_perfect_block():
 
 
 func take_damage(damage):
+	if dash_invincible_timer > 0:
+		print("衝刺無敵！沒有受到傷害！")
+		return
+
 	if perfect_block_timer > 0:
 		perfect_block_timer = 0
 		counter_timer = COUNTER_TIME
