@@ -1,7 +1,6 @@
 extends CharacterBody2D
 
 signal enemy_died
-
 const SPEED = 80.0
 const ATTACK_DISTANCE = 70.0
 const ATTACK_DAMAGE = 10
