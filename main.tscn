@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ln48wxm2qxlr" path="res://動畫/attack_1.png" id="3_4c57u"]
 [ext_resource type="Script" uid="uid://clu0mxwf5tykn" path="res://蜻蜓.gd" id="4_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://dtkqqdt1ux40f" path="res://圖片/圖片/idel_1.png" id="6_w48qg"]
+[ext_resource type="PackedScene" uid="uid://cdj8ny70b3a6v" path="res://acid_projectile.tscn" id="8_efxa6"]
 [ext_resource type="Texture2D" uid="uid://b06078fpakr7n" path="res://圖片/圖片/amt walk_1.png" id="10_dg77c"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
 [ext_resource type="Script" uid="uid://biwftam35wkmk" path="res://ant.gd" id="13_w48qg"]
@@ -180,13 +181,6 @@ shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="Polygon2D" type="Polygon2D" parent="螳螂" unique_id=68010067]
 
-[node name="ProgressBar" type="ProgressBar" parent="螳螂" unique_id=30898799]
-offset_left = -65.0
-offset_top = -99.0
-offset_right = 58.0
-offset_bottom = -68.0
-value = 100.0
-
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="螳螂" unique_id=553481123]
 position = Vector2(3.0000076, 4.0000005)
 scale = Vector2(1.1592965, 1.175293)
@@ -194,6 +188,13 @@ sprite_frames = SubResource("SpriteFrames_2cqfq")
 animation = &"attack"
 frame_progress = 0.53351307
 flip_h = true
+
+[node name="blood" type="ProgressBar" parent="螳螂" unique_id=30898799]
+offset_left = -71.0
+offset_top = -75.0
+offset_right = 72.0
+offset_bottom = -48.0
+value = 100.0
 
 [node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
 collision_mask = 2
@@ -234,6 +235,7 @@ sprite_frames = SubResource("SpriteFrames_g4v7s")
 position = Vector2(1200, 100)
 collision_layer = 3
 script = ExtResource("4_1bvp3")
+acid_projectile_scene = ExtResource("8_efxa6")
 
 [node name="Sprite2D" type="Sprite2D" parent="蜻蜓" unique_id=1177884372]
 position = Vector2(-3, 7)
@@ -267,3 +269,22 @@ texture = ExtResource("10_dg77c")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ant" unique_id=535571748]
 position = Vector2(-1, 0)
 shape = SubResource("RectangleShape2D_57qmd")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=2051958362]
+
+[node name="DashCooldownText" type="Label" parent="UI" unique_id=1344148546]
+offset_left = 94.0
+offset_top = 94.0
+offset_right = 274.0
+offset_bottom = 121.0
+theme_override_colors/font_color = Color(0, 1, 0, 1)
+text = "DASH READY"
+
+[node name="StaminaBar" type="ProgressBar" parent="UI" unique_id=465838166]
+offset_left = 85.0
+offset_top = 52.0
+offset_right = 265.0
+offset_bottom = 79.0
+value = 100.0
+
+[node name="AcidProjectile" parent="." unique_id=1072593309 instance=ExtResource("8_efxa6")]
