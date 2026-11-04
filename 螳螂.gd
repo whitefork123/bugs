@@ -38,10 +38,14 @@ var counter_timer = 0.0
 
 @onready var health_bar = $ProgressBar
 @onready var attack_area = get_node_or_null("AttackArea")
-
+@onready var anim = $AnimatedSprite2D
 
 func _ready():
 	add_to_group("player")
+	
+	anim.animation_finished.connect(_on_animation_finished)
+	anim.play("idle")
+	
 	print("目前玩家節點：", get_path())
 	print("找到的攻擊區域：", attack_area)
 	print("Player 路徑：", get_path())
@@ -49,6 +53,9 @@ func _ready():
 	for child in get_children():
 		print("玩家子節點：", child.name)
 
+func _on_animation_finished():
+	if anim.animation == "attack":
+		anim.play("idle")
 
 func _physics_process(delta):
 	# 命中停頓計時
@@ -150,14 +157,8 @@ func _physics_process(delta):
 
 
 func attack_boss():
-	if attack_direction == Vector2.UP:
-		attack_area.position = Vector2(0, -40)
-	elif attack_direction == Vector2.DOWN:
-		attack_area.position = Vector2(0, 40)
-	elif attack_direction == Vector2.LEFT:
-		attack_area.position = Vector2(-40, 0)
-	else:
-		attack_area.position = Vector2(40, 0)
+	
+
 	if attack_area == null:
 		print("錯誤：找不到 AttackArea")
 		return
@@ -167,6 +168,20 @@ func attack_boss():
 
 	attack_timer = attack_cooldown
 
+	# 播放攻擊動畫
+	anim.play("attack")
+
+	# 設定攻擊方向
+	if attack_direction == Vector2.UP:
+		attack_area.position = Vector2(0, -40)
+	elif attack_direction == Vector2.DOWN:
+		attack_area.position = Vector2(0, 40)
+	elif attack_direction == Vector2.LEFT:
+		attack_area.position = Vector2(-40, 0)
+	else:
+		attack_area.position = Vector2(40, 0)
+
+	# 偵測攻擊範圍
 	var bodies = attack_area.get_overlapping_bodies()
 	print("攻擊區域偵測到：", bodies)
 
@@ -181,7 +196,7 @@ func attack_boss():
 				closest_boss = body
 				closest_distance = distance
 
-
+	# 造成傷害
 	if closest_boss != null:
 		if counter_timer > 0:
 			closest_boss.take_damage(COUNTER_DAMAGE)
@@ -192,6 +207,7 @@ func attack_boss():
 			print("玩家攻擊 Boss！")
 	else:
 		print("攻擊沒有命中 BOSS！")
+
 
 func dash_attack():
 	if attack_area == null:
