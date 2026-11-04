@@ -7,9 +7,10 @@
 [ext_resource type="Texture2D" uid="uid://ln48wxm2qxlr" path="res://動畫/attack_1.png" id="3_4c57u"]
 [ext_resource type="Script" uid="uid://clu0mxwf5tykn" path="res://蜻蜓.gd" id="4_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://dtkqqdt1ux40f" path="res://圖片/圖片/idel_1.png" id="6_w48qg"]
+[ext_resource type="Texture2D" uid="uid://cl3abbpr504mn" path="res://圖片/background/bg_far.png" id="10_4c57u"]
 [ext_resource type="Texture2D" uid="uid://b06078fpakr7n" path="res://圖片/圖片/amt walk_1.png" id="10_dg77c"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
-[ext_resource type="Script" uid="uid://biwftam35wkmk" path="res://ant.gd" id="13_w48qg"]
+[ext_resource type="Texture2D" uid="uid://dkwl4jnohln2g" path="res://圖片/background/bg_mid.png" id="11_efxa6"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
@@ -165,6 +166,7 @@ _data = {
 size = Vector2(32, 40)
 
 [node name="Main" type="Node2D" unique_id=1179938990]
+texture_filter = 1
 script = ExtResource("1_lquwl")
 
 [node name="螳螂" type="CharacterBody2D" parent="." unique_id=216393047]
@@ -258,7 +260,6 @@ libraries/ = SubResource("AnimationLibrary_5vw27")
 [node name="ant" type="CharacterBody2D" parent="." unique_id=261162319]
 position = Vector2(587, 540)
 collision_layer = 7
-script = ExtResource("13_w48qg")
 
 [node name="Sprite2D" type="Sprite2D" parent="ant" unique_id=503896027]
 position = Vector2(3, 2)
@@ -267,3 +268,28 @@ texture = ExtResource("10_dg77c")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ant" unique_id=535571748]
 position = Vector2(-1, 0)
 shape = SubResource("RectangleShape2D_57qmd")
+
+[node name="farbackground" type="Parallax2D" parent="." unique_id=2108900206]
+z_index = -20
+scroll_scale = Vector2(0.2, 1)
+
+[node name="far" type="Sprite2D" parent="farbackground" unique_id=2097015902]
+texture_filter = 1
+position = Vector2(574, 326)
+texture = ExtResource("10_4c57u")
+
+[node name="midbackground" type="Parallax2D" parent="." unique_id=1138249305]
+z_index = -10
+scroll_scale = Vector2(0.5, 1)
+
+[node name="mid" type="Sprite2D" parent="midbackground" unique_id=1931265538]
+texture_filter = 1
+position = Vector2(576, 323)
+rotation = 0.0011557024
+texture = ExtResource("11_efxa6")
+
+[node name="frontbackground" type="Parallax2D" parent="." unique_id=1938936166]
+
+[node name="front" type="Sprite2D" parent="frontbackground" unique_id=1931252225]
+texture_filter = 1
+rotation = 6.3063936
