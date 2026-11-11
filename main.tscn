@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
 [ext_resource type="Texture2D" uid="uid://dkwl4jnohln2g" path="res://圖片/background/bg_mid.png" id="11_efxa6"]
 [ext_resource type="Texture2D" uid="uid://k0ctj8e53eh1" path="res://圖片/background/bg_front.png" id="12_dg77c"]
+[ext_resource type="Script" uid="uid://biwftam35wkmk" path="res://ant.gd" id="13_w48qg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
@@ -261,6 +262,7 @@ libraries/ = SubResource("AnimationLibrary_5vw27")
 [node name="ant" type="CharacterBody2D" parent="." unique_id=261162319]
 position = Vector2(587, 540)
 collision_layer = 7
+script = ExtResource("13_w48qg")
 
 [node name="Sprite2D" type="Sprite2D" parent="ant" unique_id=503896027]
 position = Vector2(3, 2)
