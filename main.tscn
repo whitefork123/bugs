@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://b06078fpakr7n" path="res://圖片/圖片/amt walk_1.png" id="10_dg77c"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
 [ext_resource type="Texture2D" uid="uid://dkwl4jnohln2g" path="res://圖片/background/bg_mid.png" id="11_efxa6"]
+[ext_resource type="Texture2D" uid="uid://k0ctj8e53eh1" path="res://圖片/background/bg_front.png" id="12_dg77c"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
@@ -275,7 +276,7 @@ scroll_scale = Vector2(0.2, 1)
 
 [node name="far" type="Sprite2D" parent="farbackground" unique_id=2097015902]
 texture_filter = 1
-position = Vector2(575, 448)
+position = Vector2(581, 534)
 texture = ExtResource("10_4c57u")
 
 [node name="midbackground" type="Parallax2D" parent="." unique_id=1138249305]
@@ -284,12 +285,16 @@ scroll_scale = Vector2(0.5, 1)
 
 [node name="mid" type="Sprite2D" parent="midbackground" unique_id=1931265538]
 texture_filter = 1
-position = Vector2(575.00006, 334)
+position = Vector2(578.00006, 411)
 rotation = 0.0011557024
 texture = ExtResource("11_efxa6")
 
 [node name="frontbackground" type="Parallax2D" parent="." unique_id=1938936166]
+z_index = -5
 
 [node name="front" type="Sprite2D" parent="frontbackground" unique_id=1931252225]
 texture_filter = 1
-rotation = 6.3063936
+position = Vector2(579.14276, 371)
+rotation = 6.2831855
+scale = Vector2(0.99916476, 0.82997876)
+texture = ExtResource("12_dg77c")
