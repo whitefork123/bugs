@@ -275,7 +275,7 @@ scroll_scale = Vector2(0.2, 1)
 
 [node name="far" type="Sprite2D" parent="farbackground" unique_id=2097015902]
 texture_filter = 1
-position = Vector2(574, 326)
+position = Vector2(575, 448)
 texture = ExtResource("10_4c57u")
 
 [node name="midbackground" type="Parallax2D" parent="." unique_id=1138249305]
@@ -284,7 +284,7 @@ scroll_scale = Vector2(0.5, 1)
 
 [node name="mid" type="Sprite2D" parent="midbackground" unique_id=1931265538]
 texture_filter = 1
-position = Vector2(576, 323)
+position = Vector2(575.00006, 334)
 rotation = 0.0011557024
 texture = ExtResource("11_efxa6")
 
