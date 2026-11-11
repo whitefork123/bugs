@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cdj8ny70b3a6v"]
+
+[ext_resource type="Script" uid="uid://naxrjf7d252i" path="res://acid_projectile.gd" id="1_br5bf"]
+
+[node name="AcidProjectile" type="Area2D" unique_id=1072593309]
+script = ExtResource("1_br5bf")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1436384130]

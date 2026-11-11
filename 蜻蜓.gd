@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+@export var acid_projectile_scene: PackedScene
+
 const FLY_SPEED = 150.0
 const DIVE_SPEED = 450.0
 
@@ -7,7 +9,15 @@ const ATTACK_DISTANCE = 80.0
 const SPECIAL_DAMAGE = 20
 const SPECIAL_COOLDOWN = 4.0
 
-const HOVER_HEIGHT = 120.0
+const SPIT_COUNT = 3
+const SPIT_INTERVAL = 0.6
+const SPIT_DAMAGE = 10
+
+var spit_count = 0
+var spit_timer = 0.0
+var is_spitting = false
+
+const HOVER_HEIGHT = 250
 const STUN_TIME = 2.0
 const KNOCKBACK_SPEED = 600.0
 
@@ -18,10 +28,18 @@ var health = 100
 
 var player
 var special_timer = 0.0
-
 var is_diving = false
 var dive_timer = 0.0
 var stun_timer = 0.0
+
+const WINDUP_TIME = 0.8
+const RECOVERY_TIME = 1.0
+
+var is_preparing_dive = false
+var windup_timer = 0.0
+
+var is_recovering = false
+var recovery_timer = 0.0
 
 
 func _ready():
@@ -30,8 +48,10 @@ func _ready():
 
 
 func _physics_process(delta):
-	if player == null:
-		return
+	if player == null or not is_instance_valid(player):
+		player = get_tree().get_first_node_in_group("player")
+		if player == null:
+			return
 
 	special_timer -= delta
 
@@ -53,9 +73,36 @@ func _physics_process(delta):
 
 		if distance <= ATTACK_DISTANCE:
 			dive_attack()
-
 		elif dive_timer <= 0:
 			is_diving = false
+			is_recovering = true
+
+		return
+
+	# 俯衝前預警
+	if is_preparing_dive:
+		windup_timer -= delta
+		velocity = Vector2.ZERO
+
+		if windup_timer <= 0:
+			is_preparing_dive = false
+			start_dive()
+
+		return
+
+	# 俯衝後恢復高度
+	if is_recovering:
+		var recovery_target = player.global_position
+		recovery_target.y -= HOVER_HEIGHT
+
+		var recovery_direction = global_position.direction_to(recovery_target)
+		velocity = recovery_direction * FLY_SPEED
+		move_and_slide()
+
+		if abs(global_position.y - recovery_target.y) < 15.0:
+			is_recovering = false
+			velocity = Vector2.ZERO
+			print("蜻蜓 Boss 已回到飛行高度！")
 
 		return
 
@@ -65,14 +112,14 @@ func _physics_process(delta):
 
 	var direction = global_position.direction_to(target_position)
 	velocity = direction * FLY_SPEED
-
 	move_and_slide()
 
-	# 發動俯衝
+	# 發動俯衝預警
 	if special_timer <= 0:
-		start_dive()
+		is_preparing_dive = true
+		windup_timer = WINDUP_TIME
 		special_timer = SPECIAL_COOLDOWN
-
+		print("蜻蜓 Boss 正在蓄力，準備俯衝！")
 
 func start_dive():
 	is_diving = true
@@ -101,6 +148,10 @@ func dive_attack():
 	player.take_damage(SPECIAL_DAMAGE)
 
 	is_diving = false
+	is_recovering = true
+	recovery_timer = RECOVERY_TIME
+
+	print("蜻蜓 Boss 俯衝結束，進入恢復狀態！")
 
 
 func take_damage(damage):
