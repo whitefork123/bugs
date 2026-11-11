@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" uid="uid://naxrjf7d252i" path="res://acid_projectile.gd" id="1_br5bf"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_w48qg"]
+
 [node name="AcidProjectile" type="Area2D" unique_id=1072593309]
 script = ExtResource("1_br5bf")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1436384130]
+shape = SubResource("CircleShape2D_w48qg")

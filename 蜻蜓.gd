@@ -22,6 +22,23 @@ const SPIT_ANGLES = [-20.0, 0.0, 20.0]
 const WINDUP_TIME = 0.8
 const RECOVERY_TIME = 1.0
 
+var hover_direction = 1
+var hover_timer = 0.0
+var hover_height_offset = 0.0
+
+const HOVER_POSITIONS = [
+	Vector2(-180, -250),
+	Vector2(0, -300),
+	Vector2(180, -250)
+]
+
+var current_hover_target = Vector2.ZERO
+var hover_change_timer = 0.0
+const HOVER_CHANGE_INTERVAL = 2.0
+const HOVER_DISTANCE = 180.0
+const HOVER_SIDE = 1
+const HEIGHT_VARIATION = 80.0
+
 var max_health = 100
 var health = 100
 
@@ -47,8 +64,11 @@ var spit_timer = 0.0
 
 func _ready():
 	add_to_group("boss")
+	randomize()
 	player = get_tree().get_first_node_in_group("player")
 
+	if player != null:
+		choose_hover_position()
 
 func _physics_process(delta):
 	if player == null or not is_instance_valid(player):
@@ -129,11 +149,21 @@ func _physics_process(delta):
 
 		return
 
-	# 平常飛行
+# 平常飛行：在玩家附近左右巡邏
+	hover_timer += delta
+
+	if hover_timer >= 2.0:
+		hover_timer = 0.0
+		hover_direction *= -1
+		hover_height_offset = randf_range(-HEIGHT_VARIATION, HEIGHT_VARIATION)
+
 	var target_position = player.global_position
-	target_position.y -= HOVER_HEIGHT
+
+	target_position.x += HOVER_DISTANCE * hover_direction
+	target_position.y -= HOVER_HEIGHT + hover_height_offset
 
 	var direction = global_position.direction_to(target_position)
+
 	velocity = direction * FLY_SPEED
 	move_and_slide()
 
@@ -152,6 +182,7 @@ func _physics_process(delta):
 		print("蜻蜓 Boss 開始吐出酸液！")
 
 
+
 func shoot_acid():
 	if acid_projectile_scene == null:
 		return
@@ -168,7 +199,8 @@ func shoot_acid():
 	get_tree().current_scene.add_child(projectile)
 	projectile.global_position = global_position
 
-	print("蜻蜓酸液第 ", spit_count + 1, " 發！角度：", angle)
+	print("Boss 酸液第 ", spit_count + 1, " 發！角度：", angle)
+
 
 
 func start_dive():
@@ -217,3 +249,10 @@ func take_damage(damage):
 func die():
 	print("蜻蜓 Boss 被擊敗！")
 	queue_free()
+
+func choose_hover_position():
+	var index = randi_range(0, HOVER_POSITIONS.size() - 1)
+
+	current_hover_target = player.global_position + HOVER_POSITIONS[index]
+
+	print("蜻蜓選擇飛行位置：", index)

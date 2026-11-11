@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ln48wxm2qxlr" path="res://動畫/attack_1.png" id="3_4c57u"]
 [ext_resource type="Script" uid="uid://clu0mxwf5tykn" path="res://蜻蜓.gd" id="4_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://dtkqqdt1ux40f" path="res://圖片/圖片/idel_1.png" id="6_w48qg"]
+[ext_resource type="PackedScene" uid="uid://cdj8ny70b3a6v" path="res://acid_projectile.tscn" id="8_efxa6"]
 [ext_resource type="Texture2D" uid="uid://cl3abbpr504mn" path="res://圖片/background/bg_far.png" id="10_4c57u"]
 [ext_resource type="Texture2D" uid="uid://b06078fpakr7n" path="res://圖片/圖片/amt walk_1.png" id="10_dg77c"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
@@ -184,7 +185,7 @@ shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="Polygon2D" type="Polygon2D" parent="螳螂" unique_id=68010067]
 
-[node name="ProgressBar" type="ProgressBar" parent="螳螂" unique_id=30898799]
+[node name="blood" type="ProgressBar" parent="螳螂" unique_id=30898799]
 offset_left = -65.0
 offset_top = -99.0
 offset_right = 58.0
@@ -240,6 +241,7 @@ sprite_frames = SubResource("SpriteFrames_g4v7s")
 position = Vector2(1200, 100)
 collision_layer = 3
 script = ExtResource("4_1bvp3")
+acid_projectile_scene = ExtResource("8_efxa6")
 
 [node name="Sprite2D" type="Sprite2D" parent="蜻蜓" unique_id=1177884372]
 position = Vector2(-3, 7)
