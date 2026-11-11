@@ -1,3 +1,4 @@
+
 extends CharacterBody2D
 
 @export var acid_projectile_scene: PackedScene
@@ -9,17 +10,17 @@ const ATTACK_DISTANCE = 80.0
 const SPECIAL_DAMAGE = 20
 const SPECIAL_COOLDOWN = 4.0
 
+const HOVER_HEIGHT = 250.0
+const STUN_TIME = 2.0
+const KNOCKBACK_SPEED = 600.0
+
 const SPIT_COUNT = 3
 const SPIT_INTERVAL = 0.6
 const SPIT_DAMAGE = 10
+const SPIT_ANGLES = [-20.0, 0.0, 20.0]
 
-var spit_count = 0
-var spit_timer = 0.0
-var is_spitting = false
-
-const HOVER_HEIGHT = 250
-const STUN_TIME = 2.0
-const KNOCKBACK_SPEED = 600.0
+const WINDUP_TIME = 0.8
+const RECOVERY_TIME = 1.0
 
 var max_health = 100
 var health = 100
@@ -28,18 +29,20 @@ var health = 100
 
 var player
 var special_timer = 0.0
+
 var is_diving = false
 var dive_timer = 0.0
 var stun_timer = 0.0
-
-const WINDUP_TIME = 0.8
-const RECOVERY_TIME = 1.0
 
 var is_preparing_dive = false
 var windup_timer = 0.0
 
 var is_recovering = false
 var recovery_timer = 0.0
+
+var is_spitting = false
+var spit_count = 0
+var spit_timer = 0.0
 
 
 func _ready():
@@ -79,6 +82,26 @@ func _physics_process(delta):
 
 		return
 
+	# 酸液連續發射
+	if is_spitting:
+		velocity = Vector2.ZERO
+		spit_timer -= delta
+
+		if spit_timer <= 0:
+			shoot_acid()
+
+			spit_count += 1
+
+			if spit_count >= SPIT_COUNT:
+				is_spitting = false
+				is_preparing_dive = true
+				windup_timer = WINDUP_TIME
+				print("蜻蜓酸液三連發完成！準備俯衝！")
+			else:
+				spit_timer = SPIT_INTERVAL
+
+		return
+
 	# 俯衝前預警
 	if is_preparing_dive:
 		windup_timer -= delta
@@ -99,7 +122,7 @@ func _physics_process(delta):
 		velocity = recovery_direction * FLY_SPEED
 		move_and_slide()
 
-		if abs(global_position.y - recovery_target.y) < 15.0:
+		if global_position.distance_to(recovery_target) < 20.0:
 			is_recovering = false
 			velocity = Vector2.ZERO
 			print("蜻蜓 Boss 已回到飛行高度！")
@@ -114,25 +137,52 @@ func _physics_process(delta):
 	velocity = direction * FLY_SPEED
 	move_and_slide()
 
-	# 發動俯衝預警
+	# 開始三連發
 	if special_timer <= 0:
-		is_preparing_dive = true
-		windup_timer = WINDUP_TIME
+		if acid_projectile_scene == null:
+			print("錯誤：尚未設定 AcidProjectile.tscn！")
+			special_timer = 1.0
+			return
+
+		is_spitting = true
+		spit_count = 0
+		spit_timer = 0.0
 		special_timer = SPECIAL_COOLDOWN
-		print("蜻蜓 Boss 正在蓄力，準備俯衝！")
+
+		print("蜻蜓 Boss 開始吐出酸液！")
+
+
+func shoot_acid():
+	if acid_projectile_scene == null:
+		return
+
+	var projectile = acid_projectile_scene.instantiate()
+
+	var base_direction = global_position.direction_to(player.global_position)
+	var angle = SPIT_ANGLES[spit_count]
+	var shot_direction = base_direction.rotated(deg_to_rad(angle))
+
+	projectile.direction = shot_direction
+	projectile.damage = SPIT_DAMAGE
+
+	get_tree().current_scene.add_child(projectile)
+	projectile.global_position = global_position
+
+	print("蜻蜓酸液第 ", spit_count + 1, " 發！角度：", angle)
+
 
 func start_dive():
 	is_diving = true
 	dive_timer = 1.5
 
-	print("🪰 蜻蜓 Boss 準備俯衝！")
+	print("蜻蜓 Boss 準備俯衝！")
 
 
 func dive_attack():
-	print("🪰 蜻蜓 Boss 俯衝攻擊！")
+	print("蜻蜓 Boss 俯衝攻擊！")
 
 	if player.try_perfect_block():
-		print("★ 成功完美格擋蜻蜓的俯衝！ ★")
+		print("成功完美格擋蜻蜓的俯衝！")
 
 		var direction = player.global_position.direction_to(global_position)
 		velocity = direction * KNOCKBACK_SPEED
@@ -142,7 +192,7 @@ func dive_attack():
 		is_diving = false
 		stun_timer = STUN_TIME
 
-		print("😵 蜻蜓 Boss 暈眩 2 秒！")
+		print("蜻蜓 Boss 暈眩 2 秒！")
 		return
 
 	player.take_damage(SPECIAL_DAMAGE)
@@ -156,7 +206,6 @@ func dive_attack():
 
 func take_damage(damage):
 	health -= damage
-
 	health_bar.value = health
 
 	print("蜻蜓 Boss 受到 ", damage, " 傷害，目前血量：", health)
