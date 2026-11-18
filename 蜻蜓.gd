@@ -93,7 +93,6 @@ func _physics_process(delta):
 		velocity = Vector2.ZERO
 
 		if stun_timer <= 0:
-			print("蜻蜓暈眩結束，準備飛回高空！")
 
 			is_diving = false
 			is_spitting = false
@@ -141,7 +140,7 @@ func _physics_process(delta):
 
 		return
 
-	# 酸液連續發射
+# 酸液連續發射
 	if is_spitting:
 		velocity = Vector2.ZERO
 		spit_timer -= delta
@@ -163,7 +162,6 @@ func _physics_process(delta):
 				spit_timer = SPIT_INTERVAL
 
 		return
-
 	# 俯衝前預警
 	if is_preparing_dive:
 		windup_timer -= delta
@@ -292,7 +290,6 @@ func dive_attack():
 		return
 
 	player.take_damage(SPECIAL_DAMAGE)
-
 	is_diving = false
 	is_waiting_after_dive = true
 	dive_wait_timer = DIVE_WAIT_TIME

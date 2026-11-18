@@ -13,7 +13,6 @@
 [ext_resource type="Texture2D" uid="uid://hsosxr7dlcsv" path="res://動畫/push aattack_1 (1).png" id="8_xuqvo"]
 [ext_resource type="Texture2D" uid="uid://bdgdbbuojsqy2" path="res://動畫/run_1.png" id="9_qsp4k"]
 [ext_resource type="Texture2D" uid="uid://cl3abbpr504mn" path="res://圖片/background/bg_far.png" id="10_4c57u"]
-[ext_resource type="Texture2D" uid="uid://b06078fpakr7n" path="res://圖片/圖片/amt walk_1.png" id="10_dg77c"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
 [ext_resource type="Texture2D" uid="uid://dkwl4jnohln2g" path="res://圖片/background/bg_mid.png" id="11_efxa6"]
 [ext_resource type="Texture2D" uid="uid://lhp3eap6r552" path="res://動畫/small bug attack_1.png" id="11_kq58d"]
@@ -308,7 +307,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yf5fn"]
-size = Vector2(70, 50)
+size = Vector2(70, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(1152, 50)
@@ -713,7 +712,6 @@ script = ExtResource("13_w48qg")
 
 [node name="Sprite2D" type="Sprite2D" parent="ant" unique_id=503896027]
 position = Vector2(3, 2)
-texture = ExtResource("10_dg77c")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ant" unique_id=535571748]
 position = Vector2(-1, 0)

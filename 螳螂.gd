@@ -100,7 +100,12 @@ var health = 100
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 var animation_locked = false
 var is_dead = false
+# ==============================
+# 受擊擊退系統
+# ==============================
+const KNOCKBACK_DURATION = 0.2
 
+var knockback_timer = 0.0
 
 func _ready():
 	add_to_group("player")
@@ -228,8 +233,17 @@ func _physics_process(delta):
 	if direction != 0:
 		facing_direction = int(sign(direction))
 
-	if is_dashing:
+# 受擊擊退期間，暫停一般左右移動控制
+	if knockback_timer > 0:
+		knockback_timer -= delta
+
+		if knockback_timer <= 0:
+			velocity.x = 0
+			velocity.y = 0
+
+	elif is_dashing:
 		velocity.x = dash_direction * DASH_SPEED
+
 	else:
 		if direction != 0:
 			velocity.x = direction * SPEED
@@ -543,3 +557,11 @@ func _on_animation_finished():
 	# 攻擊、衝刺攻擊、受傷動畫播放完後解除鎖定
 	if anim.animation == "attack" or anim.animation == "pushattack" or anim.animation == "hit":
 		animation_locked = false
+
+
+# ==============================
+# 受擊擊退
+# ==============================
+func apply_knockback(direction: Vector2, force: float):
+	velocity = direction.normalized() * force
+	knockback_timer = KNOCKBACK_DURATION
