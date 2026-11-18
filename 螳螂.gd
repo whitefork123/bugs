@@ -1,4 +1,6 @@
 
+
+
 extends CharacterBody2D
 
 # ==============================
@@ -92,6 +94,13 @@ var health = 100
 @onready var dash_cooldown_text = get_tree().current_scene.get_node_or_null("UI/DashCooldownText")
 @onready var stamina_bar = get_tree().current_scene.get_node_or_null("UI/StaminaBar")
 
+# ==============================
+# 動畫系統（新增）
+# ==============================
+@onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
+var animation_locked = false
+var is_dead = false
+
 
 func _ready():
 	add_to_group("player")
@@ -105,8 +114,16 @@ func _ready():
 	if stamina_bar != null:
 		stamina_bar.value = stamina
 
+	# 連接動畫播放結束訊號
+	if anim != null:
+		anim.animation_finished.connect(_on_animation_finished)
+		anim.play("idle")
+
 
 func _physics_process(delta):
+
+	if is_dead:
+		return
 
 	# ==============================
 	# 命中停頓
@@ -150,6 +167,7 @@ func _physics_process(delta):
 		if not is_dashing and dash_cooldown_timer <= 0 and stamina >= DASH_STAMINA_COST:
 
 			is_dashing = true
+			play_action_animation("pushattack")
 			dash_timer = DASH_DURATION
 			dash_cooldown_timer = DASH_COOLDOWN
 
@@ -323,6 +341,9 @@ func _physics_process(delta):
 	if is_dashing and not dash_hit_done:
 		dash_attack()
 
+	# 更新一般移動／格擋動畫
+	update_animation()
+
 
 # ==================================
 # 普通攻擊
@@ -337,6 +358,7 @@ func attack_boss():
 		return
 
 	attack_timer = attack_cooldown
+	play_action_animation("attack")
 
 	# 設定四方向攻擊位置
 	if attack_direction == Vector2.UP:
@@ -444,6 +466,7 @@ func take_damage(damage):
 		return
 
 	health -= damage
+	play_action_animation("hit")
 
 	if health_bar != null:
 		health_bar.value = health
@@ -459,5 +482,64 @@ func take_damage(damage):
 # ==================================
 func die():
 
+	if is_dead:
+		return
+
+	is_dead = true
+	animation_locked = true
+	is_dashing = false
+
 	print("玩家死亡")
-	get_tree().reload_current_scene()
+
+	if anim != null:
+		anim.play("die")
+	else:
+		get_tree().reload_current_scene()
+
+
+# ==================================
+# 動畫控制（新增）
+# ==================================
+func play_action_animation(animation_name: String):
+	if anim == null or is_dead:
+		return
+
+	animation_locked = true
+	anim.flip_h = facing_direction < 0
+	anim.play(animation_name)
+
+
+func update_animation():
+	if anim == null or is_dead or animation_locked:
+		return
+
+	anim.flip_h = facing_direction < 0
+
+	# 格擋動畫：按住 Shift 時播放
+	if is_normal_blocking or perfect_block_timer > 0:
+		if anim.animation != "block":
+			anim.play("block")
+
+	# 跑步動畫
+	elif abs(velocity.x) > 1:
+		if anim.animation != "run":
+			anim.play("run")
+
+	# 站立動畫
+	else:
+		if anim.animation != "idle":
+			anim.play("idle")
+
+
+func _on_animation_finished():
+	if anim == null:
+		return
+
+	# 死亡動畫播放完才重新載入場景
+	if anim.animation == "die":
+		get_tree().reload_current_scene()
+		return
+
+	# 攻擊、衝刺攻擊、受傷動畫播放完後解除鎖定
+	if anim.animation == "attack" or anim.animation == "pushattack" or anim.animation == "hit":
+		animation_locked = false
