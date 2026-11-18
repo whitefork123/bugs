@@ -13,7 +13,6 @@
 [ext_resource type="Texture2D" uid="uid://hsosxr7dlcsv" path="res://動畫/push aattack_1 (1).png" id="8_xuqvo"]
 [ext_resource type="Texture2D" uid="uid://bdgdbbuojsqy2" path="res://動畫/run_1.png" id="9_qsp4k"]
 [ext_resource type="Texture2D" uid="uid://cl3abbpr504mn" path="res://圖片/background/bg_far.png" id="10_4c57u"]
-[ext_resource type="Texture2D" uid="uid://b06078fpakr7n" path="res://圖片/圖片/amt walk_1.png" id="10_dg77c"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
 [ext_resource type="Texture2D" uid="uid://dkwl4jnohln2g" path="res://圖片/background/bg_mid.png" id="11_efxa6"]
 [ext_resource type="Texture2D" uid="uid://lhp3eap6r552" path="res://動畫/small bug attack_1.png" id="11_kq58d"]
@@ -184,7 +183,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack",
-"speed": 8.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -201,7 +200,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"block",
-"speed": 8.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -218,7 +217,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"die",
-"speed": 10.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -278,7 +277,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"pushattack",
-"speed": 10.0
+"speed": 13.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -577,7 +576,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"attack",
-"speed": 8.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -602,7 +601,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk",
-"speed": 8.0
+"speed": 10.0
 }]
 
 [node name="Main" type="Node2D" unique_id=1179938990]
@@ -633,7 +632,9 @@ value = 100.0
 position = Vector2(3.0000076, 4.0000005)
 scale = Vector2(1.1592965, 1.175293)
 sprite_frames = SubResource("SpriteFrames_2cqfq")
-animation = &"run"
+animation = &"pushattack"
+frame = 8
+frame_progress = 1.0
 flip_h = true
 
 [node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
@@ -713,7 +714,6 @@ script = ExtResource("13_w48qg")
 
 [node name="Sprite2D" type="Sprite2D" parent="ant" unique_id=503896027]
 position = Vector2(3, 2)
-texture = ExtResource("10_dg77c")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ant" unique_id=535571748]
 position = Vector2(-1, 0)
@@ -721,7 +721,7 @@ shape = SubResource("RectangleShape2D_57qmd")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant" unique_id=2101027691]
 sprite_frames = SubResource("SpriteFrames_yf5fn")
-animation = &"attack"
+animation = &"walk"
 
 [node name="farbackground" type="Parallax2D" parent="." unique_id=2108900206]
 z_index = -20
