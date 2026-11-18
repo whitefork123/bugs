@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://duatdtngdyx4v" path="res://螳螂.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bjwimjttnj4et" path="res://main.gd" id="1_lquwl"]
-[ext_resource type="Texture2D" uid="uid://dxppfgywx6eri" path="res://icon.svg" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
 [ext_resource type="Texture2D" uid="uid://ln48wxm2qxlr" path="res://動畫/attack_1.png" id="3_4c57u"]
 [ext_resource type="Texture2D" uid="uid://dpqxf4t3m0ofk" path="res://動畫/block_1 (1).png" id="4_0odxb"]
@@ -686,7 +685,6 @@ acid_projectile_scene = ExtResource("8_efxa6")
 [node name="Sprite2D" type="Sprite2D" parent="蜻蜓" unique_id=1177884372]
 position = Vector2(-3, 7)
 scale = Vector2(1, 0.9765625)
-texture = ExtResource("2_0xm2m")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="蜻蜓" unique_id=514203709]
 position = Vector2(-4, 11)

@@ -1,7 +1,7 @@
 extends Area2D
 
 var direction = Vector2.RIGHT
-var speed = 250.0
+var speed = 500.0
 var damage = 10
 
 func _ready():
