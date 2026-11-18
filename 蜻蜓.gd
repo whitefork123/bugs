@@ -4,6 +4,7 @@ extends CharacterBody2D
 @export var acid_projectile_scene: PackedScene
 
 const FLY_SPEED = 150.0
+const HOVER_MOVE_SPEED = 220.0
 const DIVE_SPEED = 450.0
 
 const ATTACK_DISTANCE = 80.0
@@ -14,10 +15,13 @@ const HOVER_HEIGHT = 250.0
 const STUN_TIME = 2.0
 const KNOCKBACK_SPEED = 600.0
 
-const SPIT_COUNT = 3
-const SPIT_INTERVAL = 0.6
+const SPIT_COUNT = 5
+const SPIT_INTERVAL = 0.25
 const SPIT_DAMAGE = 10
-const SPIT_ANGLES = [-20.0, 0.0, 20.0]
+const SPIT_ANGLES = [-10.0, -20.0, 0.0, 20.0, 10.0]
+const CIRCLE_BULLET_COUNT = 16
+const CIRCLE_BULLET_DAMAGE = 8
+const CIRCLE_BULLET_SPEED = 250.0
 
 const WINDUP_TIME = 0.8
 const RECOVERY_TIME = 1.0
@@ -56,13 +60,18 @@ var windup_timer = 0.0
 
 var is_recovering = false
 var recovery_timer = 0.0
+const DIVE_WAIT_TIME = 1.0
+var dive_wait_timer = 0.0
+var is_waiting_after_dive = false
 
 var is_spitting = false
 var spit_count = 0
 var spit_timer = 0.0
+var stun_finished = false
 
 
 func _ready():
+	print("Boss 初始血量：", health, " / 最大血量：", max_health)
 	add_to_group("boss")
 	randomize()
 	player = get_tree().get_first_node_in_group("player")
@@ -82,6 +91,31 @@ func _physics_process(delta):
 	if stun_timer > 0:
 		stun_timer -= delta
 		velocity = Vector2.ZERO
+
+		if stun_timer <= 0:
+			print("蜻蜓暈眩結束，準備飛回高空！")
+
+			is_diving = false
+			is_spitting = false
+			is_preparing_dive = false
+			spit_count = 0
+
+			choose_hover_position()
+			is_recovering = true
+
+		return
+
+# 俯衝後停留 1 秒
+	if is_waiting_after_dive:
+		velocity = Vector2.ZERO
+		dive_wait_timer -= delta
+
+		if dive_wait_timer <= 0:
+			is_waiting_after_dive = false
+			choose_hover_position()
+			is_recovering = true
+			print("蜻蜓停留結束，返回高空！")
+
 		return
 
 	# 俯衝狀態
@@ -92,12 +126,17 @@ func _physics_process(delta):
 		velocity = dive_direction * DIVE_SPEED
 		move_and_slide()
 
-		var distance = global_position.distance_to(player.global_position)
+		var player_distance = global_position.distance_to(player.global_position)
 
-		if distance <= ATTACK_DISTANCE:
+		if player_distance <= ATTACK_DISTANCE:
 			dive_attack()
 		elif dive_timer <= 0:
 			is_diving = false
+			choose_hover_position()
+			is_recovering = true
+		elif dive_timer <= 0:
+			is_diving = false
+			choose_hover_position()
 			is_recovering = true
 
 		return
@@ -109,14 +148,17 @@ func _physics_process(delta):
 
 		if spit_timer <= 0:
 			shoot_acid()
-
 			spit_count += 1
 
 			if spit_count >= SPIT_COUNT:
 				is_spitting = false
+
+				# 發射 360 度環形彈幕
+				shoot_circle_bullets()
+
 				is_preparing_dive = true
 				windup_timer = WINDUP_TIME
-				print("蜻蜓酸液三連發完成！準備俯衝！")
+				print("酸液與環形彈幕攻擊完成！準備俯衝！")
 			else:
 				spit_timer = SPIT_INTERVAL
 
@@ -133,41 +175,46 @@ func _physics_process(delta):
 
 		return
 
-	# 俯衝後恢復高度
+	# 俯衝後飛回高空
 	if is_recovering:
-		var recovery_target = player.global_position
-		recovery_target.y -= HOVER_HEIGHT
-
+		var recovery_target = current_hover_target
 		var recovery_direction = global_position.direction_to(recovery_target)
+
 		velocity = recovery_direction * FLY_SPEED
 		move_and_slide()
 
 		if global_position.distance_to(recovery_target) < 20.0:
 			is_recovering = false
 			velocity = Vector2.ZERO
-			print("蜻蜓 Boss 已回到飛行高度！")
+			hover_timer = 0.0
+			print("蜻蜓已回到高空！")
 
 		return
 
-# 平常飛行：在玩家附近左右巡邏
+	# 平常在高空移動
+	var distance = global_position.distance_to(current_hover_target)
+
+	if distance > 25.0:
+		var direction = global_position.direction_to(current_hover_target)
+		var speed = HOVER_MOVE_SPEED
+
+		if distance < 100.0:
+			speed = lerp(80.0, HOVER_MOVE_SPEED, distance / 100.0)
+
+		velocity = direction * speed
+		move_and_slide()
+		return
+
+	# 到達高空位置後停留
+	velocity = Vector2.ZERO
 	hover_timer += delta
 
-	if hover_timer >= 2.0:
+	# 停留兩秒後選擇新的飛行位置
+	if hover_timer >= HOVER_CHANGE_INTERVAL:
 		hover_timer = 0.0
-		hover_direction *= -1
-		hover_height_offset = randf_range(-HEIGHT_VARIATION, HEIGHT_VARIATION)
+		choose_hover_position()
 
-	var target_position = player.global_position
-
-	target_position.x += HOVER_DISTANCE * hover_direction
-	target_position.y -= HOVER_HEIGHT + hover_height_offset
-
-	var direction = global_position.direction_to(target_position)
-
-	velocity = direction * FLY_SPEED
-	move_and_slide()
-
-	# 開始三連發
+	# 只有到達高空位置才開始攻擊
 	if special_timer <= 0:
 		if acid_projectile_scene == null:
 			print("錯誤：尚未設定 AcidProjectile.tscn！")
@@ -201,7 +248,23 @@ func shoot_acid():
 
 	print("Boss 酸液第 ", spit_count + 1, " 發！角度：", angle)
 
+func shoot_circle_bullets():
+	if acid_projectile_scene == null:
+		return
 
+	for i in range(CIRCLE_BULLET_COUNT):
+		var projectile = acid_projectile_scene.instantiate()
+
+		var angle = TAU * i / CIRCLE_BULLET_COUNT
+		var direction = Vector2.RIGHT.rotated(angle)
+
+		projectile.direction = direction
+		projectile.damage = CIRCLE_BULLET_DAMAGE
+
+		get_tree().current_scene.add_child(projectile)
+		projectile.global_position = global_position
+
+	print("蜻蜓 Boss 發射 16 顆環形彈幕！")
 
 func start_dive():
 	is_diving = true
@@ -215,6 +278,7 @@ func dive_attack():
 
 	if player.try_perfect_block():
 		print("成功完美格擋蜻蜓的俯衝！")
+		is_waiting_after_dive = false
 
 		var direction = player.global_position.direction_to(global_position)
 		velocity = direction * KNOCKBACK_SPEED
@@ -230,10 +294,10 @@ func dive_attack():
 	player.take_damage(SPECIAL_DAMAGE)
 
 	is_diving = false
-	is_recovering = true
-	recovery_timer = RECOVERY_TIME
+	is_waiting_after_dive = true
+	dive_wait_timer = DIVE_WAIT_TIME
 
-	print("蜻蜓 Boss 俯衝結束，進入恢復狀態！")
+	print("蜻蜓俯衝完成，停留 1 秒！")
 
 
 func take_damage(damage):
