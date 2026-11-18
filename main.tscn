@@ -744,6 +744,7 @@ texture = ExtResource("11_efxa6")
 
 [node name="frontbackground" type="Parallax2D" parent="." unique_id=1938936166]
 z_index = -5
+repeat_size = Vector2(1036.8, 0)
 
 [node name="front" type="Sprite2D" parent="frontbackground" unique_id=1931252225]
 texture_filter = 1
