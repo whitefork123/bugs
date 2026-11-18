@@ -575,7 +575,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ovcoh")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"attack",
 "speed": 8.0
 }, {
@@ -633,7 +633,7 @@ value = 100.0
 position = Vector2(3.0000076, 4.0000005)
 scale = Vector2(1.1592965, 1.175293)
 sprite_frames = SubResource("SpriteFrames_2cqfq")
-animation = &"attack"
+animation = &"run"
 flip_h = true
 
 [node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
