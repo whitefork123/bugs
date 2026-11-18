@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://duatdtngdyx4v" path="res://螳螂.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bjwimjttnj4et" path="res://main.gd" id="1_lquwl"]
-[ext_resource type="Texture2D" uid="uid://dxppfgywx6eri" path="res://icon.svg" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
 [ext_resource type="Texture2D" uid="uid://ln48wxm2qxlr" path="res://動畫/attack_1.png" id="3_4c57u"]
 [ext_resource type="Texture2D" uid="uid://dpqxf4t3m0ofk" path="res://動畫/block_1 (1).png" id="4_0odxb"]
@@ -576,7 +575,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ovcoh")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"attack",
 "speed": 8.0
 }, {
@@ -634,7 +633,7 @@ value = 100.0
 position = Vector2(3.0000076, 4.0000005)
 scale = Vector2(1.1592965, 1.175293)
 sprite_frames = SubResource("SpriteFrames_2cqfq")
-animation = &"attack"
+animation = &"run"
 flip_h = true
 
 [node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
@@ -686,7 +685,6 @@ acid_projectile_scene = ExtResource("8_efxa6")
 [node name="Sprite2D" type="Sprite2D" parent="蜻蜓" unique_id=1177884372]
 position = Vector2(-3, 7)
 scale = Vector2(1, 0.9765625)
-texture = ExtResource("2_0xm2m")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="蜻蜓" unique_id=514203709]
 position = Vector2(-4, 11)
