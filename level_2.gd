@@ -132,6 +132,7 @@ func _activate_boss_room(player):
 
 	_create_boss_room()
 
+	level.get_node("UI").call("move_player_hud_to_top_left")
 	var boss = DUNG_BEETLE_SCENE.instantiate() as CharacterBody2D
 	boss.position = Vector2(4050, 575)
 	level.add_child(boss)

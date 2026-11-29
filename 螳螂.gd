@@ -112,8 +112,11 @@ var shield_flash_phase = false
 # 受擊擊退系統
 # ==============================
 const KNOCKBACK_DURATION = 0.2
+const BOSS_HIT_STUN_DURATION = 2.5
 
 var knockback_timer = 0.0
+var stun_timer = 0.0
+var stun_indicator: Label
 
 func _ready():
 	add_to_group("player")
@@ -128,6 +131,8 @@ func _ready():
 
 	if stamina_bar != null:
 		stamina_bar.value = stamina
+
+	_create_stun_indicator()
 
 	# 連接動畫播放結束訊號
 	if anim != null:
@@ -181,6 +186,27 @@ func _physics_process(delta):
 		else:
 			dash_cooldown_text.text = "DASH READY"
 			dash_cooldown_text.add_theme_color_override("font_color", Color.GREEN)
+
+	if stun_timer > 0.0:
+		stun_timer = maxf(stun_timer - delta, 0.0)
+		is_dashing = false
+		is_normal_blocking = false
+		perfect_block_timer = 0.0
+		counter_timer = 0.0
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y += GRAVITY * delta
+		else:
+			velocity.y = 0.0
+		stun_indicator.visible = stun_timer > 0.0
+		stun_indicator.scale = Vector2.ONE * (1.0 + sin(stun_timer * 14.0) * 0.08)
+		ctrl_was_pressed = Input.is_key_pressed(KEY_CTRL)
+		shift_was_pressed = Input.is_key_pressed(KEY_SHIFT)
+		j_was_pressed = Input.is_key_pressed(KEY_J)
+		h_was_pressed = Input.is_key_pressed(KEY_H)
+		move_and_slide()
+		update_directional_shield()
+		return
 
 	# ==============================
 	# 衝刺計時
@@ -530,6 +556,40 @@ func take_damage(damage):
 
 	if health <= 0:
 		die()
+
+
+func take_boss_hit(damage):
+	var previous_health = health
+	take_damage(damage)
+	if health < previous_health:
+		apply_stun(BOSS_HIT_STUN_DURATION)
+
+
+func apply_stun(duration: float):
+	if is_dead:
+		return
+
+	stun_timer = duration
+	is_dashing = false
+	dash_timer = 0.0
+	is_normal_blocking = false
+	perfect_block_timer = 0.0
+	counter_timer = 0.0
+	if anim != null and not is_dead:
+		play_action_animation("hit")
+	stun_indicator.show()
+
+
+func _create_stun_indicator():
+	stun_indicator = Label.new()
+	stun_indicator.text = "★★★"
+	stun_indicator.position = Vector2(-36, -94)
+	stun_indicator.add_theme_color_override("font_color", Color(1.0, 0.84, 0.18, 1.0))
+	stun_indicator.add_theme_color_override("font_outline_color", Color(0.16, 0.08, 0.03, 1.0))
+	stun_indicator.add_theme_constant_override("outline_size", 3)
+	stun_indicator.add_theme_font_size_override("font_size", 20)
+	stun_indicator.hide()
+	add_child(stun_indicator)
 
 
 # ==================================

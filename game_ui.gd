@@ -12,6 +12,7 @@ var player: Node
 var player_health_bar: ProgressBar
 var stamina_bar: ProgressBar
 var dash_label: Label
+var player_panel: PanelContainer
 var boss_panel: PanelContainer
 var boss_name_label: Label
 var boss_health_bar: ProgressBar
@@ -54,17 +55,17 @@ func _build_player_hud():
 	var stamina_node = get_node_or_null("StaminaBar") as ProgressBar
 	dash_label = get_node_or_null("DashCooldownText") as Label
 
-	var panel = _make_panel("PlayerHUD", Vector2(320, 148))
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = 22
-	panel.offset_top = -170
-	panel.offset_right = 342
-	panel.offset_bottom = -22
+	player_panel = _make_panel("PlayerHUD", Vector2(320, 148))
+	player_panel.anchor_top = 1.0
+	player_panel.anchor_bottom = 1.0
+	player_panel.offset_left = 22
+	player_panel.offset_top = -170
+	player_panel.offset_right = 342
+	player_panel.offset_bottom = -22
 
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 6)
-	panel.add_child(layout)
+	player_panel.add_child(layout)
 
 	var title = _make_label("PLAYER STATUS", 17, GREEN_COLOR)
 	layout.add_child(title)
@@ -118,6 +119,17 @@ func _build_boss_hud():
 	boss_health_bar = _make_bar(RED_COLOR)
 	boss_health_bar.custom_minimum_size = Vector2(0, 22)
 	layout.add_child(boss_health_bar)
+
+
+func move_player_hud_to_top_left():
+	player_panel.anchor_left = 0.0
+	player_panel.anchor_top = 0.0
+	player_panel.anchor_right = 0.0
+	player_panel.anchor_bottom = 0.0
+	player_panel.offset_left = 22.0
+	player_panel.offset_top = 18.0
+	player_panel.offset_right = 342.0
+	player_panel.offset_bottom = 166.0
 
 
 func _connect_level_progress():

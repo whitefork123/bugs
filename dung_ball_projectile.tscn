@@ -1,0 +1,31 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://dung_ball_projectile.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dung_ball"]
+radius = 13.0
+
+[node name="DungBallProjectile" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_dung_ball")
+
+[node name="Ball" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, -13, 8, -10, 13, -2, 11, 7, 5, 12, -4, 13, -11, 7, -13, -2, -8, -10)
+color = Color(0.39, 0.22, 0.12, 1)
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(0, -13, 8, -10, 13, -2, 11, 7, 5, 12, -4, 13, -11, 7, -13, -2, -8, -10, 0, -13)
+width = 2.5
+default_color = Color(0.17, 0.09, 0.05, 1)
+
+[node name="Highlight" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-7, -7, -1, -10, 4, -8, 0, -4, -6, -3)
+color = Color(0.67, 0.42, 0.23, 1)
+
+[node name="DarkFacet" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(2, 2, 9, 0, 8, 6, 4, 9, 0, 7)
+color = Color(0.26, 0.13, 0.08, 1)
