@@ -64,7 +64,7 @@ func _physics_process(delta):
 
 	if is_winding_up:
 		velocity.x = 0.0
-		sprite.flip_h = charge_direction < 0.0
+		sprite.flip_h = charge_direction > 0.0
 		_update_action_animation(delta)
 		windup_timer -= delta
 		if windup_timer <= 0.0:
@@ -109,7 +109,7 @@ func _physics_process(delta):
 					_set_action("special")
 			attack_style_index += 1
 
-	sprite.flip_h = charge_direction < 0.0
+	sprite.flip_h = charge_direction > 0.0
 	move_and_slide()
 	_update_action_animation(delta)
 
@@ -127,7 +127,7 @@ func _start_charge():
 func _charge(delta):
 	var charge_speed = PHASE_ONE_SPEED if phase == 1 else PHASE_TWO_SPEED
 	velocity.x = charge_direction * charge_speed
-	sprite.flip_h = charge_direction < 0.0
+	sprite.flip_h = charge_direction > 0.0
 	sprite.rotation += delta * charge_direction * (7.0 if phase == 1 else 11.0)
 	charge_timer -= delta
 	move_and_slide()
