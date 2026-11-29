@@ -1,11 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://tqa727bhnb01"]
 
-[ext_resource type="PackedScene" path="res://main.tscn" id="1_main"]
-[ext_resource type="Script" path="res://level_2.gd" id="2_level_2"]
+[ext_resource type="PackedScene" uid="uid://do2knod43h82y" path="res://main.tscn" id="1_main"]
+[ext_resource type="Script" uid="uid://21deokibuw7j" path="res://level_2.gd" id="2_level_2"]
 
-[node name="Level2" type="Node2D"]
+[node name="Level2" type="Node2D" unique_id=372768703]
 script = ExtResource("2_level_2")
+desert_far_position = Vector2(541.4, 600)
+desert_mid_position = Vector2(489.5, 425)
+desert_front_position = Vector2(403, 300)
 
-[node name="Main" parent="." instance=ExtResource("1_main")]
+[node name="Main" parent="." unique_id=2041215956 instance=ExtResource("1_main")]
 level_title = "第 2 關：沙漠金字塔"
 level_variant = "desert"

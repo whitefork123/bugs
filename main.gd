@@ -3,15 +3,46 @@ extends Node2D
 
 @onready var enemy = $boss
 @onready var dragonfly = $蜻蜓
+@onready var player = $螳螂
+@onready var boss_room_background = $BossRoomBackground
+@onready var ground = $ground
 
 @export var level_title = "第 1 關：蟲林前哨"
 @export var level_variant = "forest"
+
+var main_camera: Camera2D
+var in_boss_room = false
+var camera_ready = false
+var intro_layer: CanvasLayer
+var intro_texture_rect: TextureRect
+var intro_timer: Timer
+var intro_frame_index = 1
+const INTRO_FRAME_COUNT = 146
 
 
 func _ready():
 	print("Main 啟動")
 	print("小怪：", enemy)
 	print("蜻蜓：", dragonfly)
+
+	main_camera = Camera2D.new()
+	main_camera.name = "MainCamera"
+	main_camera.enabled = true
+	main_camera.position_smoothing_enabled = true
+	main_camera.position_smoothing_speed = 5.0
+	add_child(main_camera)
+	main_camera.make_current()
+
+	var viewport_size = get_viewport_rect().size
+	player.global_position.x = viewport_size.x * 0.20
+	main_camera.global_position = Vector2(
+		player.global_position.x + viewport_size.x * 0.30,
+		viewport_size.y * 0.50
+	)
+	camera_ready = true
+
+	if boss_room_background != null:
+		boss_room_background.hide()
 
 	if level_variant == "forest":
 		enemy.enemy_died.connect(_on_enemy_died)
@@ -21,12 +52,185 @@ func _ready():
 
 	dragonfly.hide()
 	dragonfly.set_physics_process(false)
+	_update_boss_room_background()
+
+
+func _process(delta):
+	if intro_texture_rect != null and is_instance_valid(intro_texture_rect):
+		return
+
+	if not camera_ready or main_camera == null:
+		return
+
+	var viewport_size = get_viewport_rect().size
+
+	if in_boss_room and is_instance_valid(dragonfly):
+		main_camera.global_position = Vector2(
+			viewport_size.x * 0.50,
+			viewport_size.y * 0.50
+		)
+	else:
+		var movement_camera_target = Vector2(
+			player.global_position.x + viewport_size.x * 0.05,
+			viewport_size.y * 0.50
+		)
+		main_camera.global_position = main_camera.global_position.lerp(
+			movement_camera_target,
+			1.0 - exp(-5.0 * delta)
+		)
+
+	_update_boss_room_background()
+
+
+func _update_boss_room_background():
+	if boss_room_background == null:
+		return
+
+	var viewport_size = get_viewport_rect().size
+	boss_room_background.global_position = main_camera.global_position
+
+	if in_boss_room:
+		var texture_size = boss_room_background.texture.get_size()
+		boss_room_background.scale = Vector2(
+			viewport_size.x / texture_size.x,
+			viewport_size.y / texture_size.y
+		)
 
 
 func _on_enemy_died():
 	print("收到小怪死亡訊號！")
 
-	# 顯示蜻蜓並立即開始 Boss 戰鬥
+	player.set_physics_process(false)
+	player.set_process(false)
+
+	var ui = get_node_or_null("UI")
+	if ui != null:
+		ui.hide()
+
+	intro_layer = CanvasLayer.new()
+	intro_layer.name = "DragonflyIntroLayer"
+	intro_layer.layer = 100
+	add_child(intro_layer)
+
+	intro_texture_rect = TextureRect.new()
+	intro_texture_rect.name = "DragonflyIntroFrames"
+	intro_texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	intro_texture_rect.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	intro_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	intro_layer.add_child(intro_texture_rect)
+
+	intro_timer = Timer.new()
+	intro_timer.wait_time = 1.0 / 15.0
+	intro_timer.timeout.connect(_advance_intro_frame)
+	intro_layer.add_child(intro_timer)
+
+	intro_frame_index = 1
+	_show_intro_frame()
+	intro_timer.start()
+
+
+func _show_intro_frame():
+	var frame_path = "res://intro_frames/frame_%04d.jpg" % intro_frame_index
+	var texture = load(frame_path)
+	if texture != null:
+		intro_texture_rect.texture = texture
+
+
+func _advance_intro_frame():
+	intro_frame_index += 1
+	if intro_frame_index > INTRO_FRAME_COUNT:
+		_finish_dragonfly_intro()
+	else:
+		_show_intro_frame()
+
+
+func _finish_dragonfly_intro():
+	if intro_timer != null and is_instance_valid(intro_timer):
+		intro_timer.stop()
+		intro_timer.queue_free()
+	if intro_layer != null and is_instance_valid(intro_layer):
+		intro_layer.queue_free()
+	intro_texture_rect = null
+
+	in_boss_room = true
+	for background_name in ["farbackground", "midbackground", "frontbackground"]:
+		var background = get_node_or_null(background_name)
+		if background != null:
+			background.hide()
+	if boss_room_background != null:
+		boss_room_background.show()
+
+	var ui = get_node_or_null("UI")
+	if ui != null:
+		ui.show()
+
+	var viewport_size = get_viewport_rect().size
+	_configure_boss_room_ground(viewport_size)
+	player.global_position = Vector2(
+		viewport_size.x * 0.35,
+		viewport_size.y * (590.0 / 768.0) - 40.0
+	)
+	dragonfly.global_position = Vector2(
+		viewport_size.x * 0.72,
+		viewport_size.y * 0.49
+	)
+	main_camera.global_position = Vector2(
+		viewport_size.x * 0.50,
+		viewport_size.y * 0.50
+	)
+
+	player.set_physics_process(true)
+	player.set_process(true)
 	dragonfly.show()
 	dragonfly.set_physics_process(true)
 	print("蜻蜓進場完成，開始戰鬥！")
+
+
+func _configure_boss_room_ground(viewport_size: Vector2):
+	ground.position.y = viewport_size.y * (590.0 / 768.0) + 25.0
+
+	var platform_layout = [
+		{"node": "RaisedPlatform1", "x": 261.0 / 1378.0, "y": 442.0 / 768.0},
+		{"node": "RaisedPlatform2", "x": 504.0 / 1378.0, "y": 490.0 / 768.0},
+		{"node": "RaisedPlatform3", "x": 871.0 / 1378.0, "y": 449.0 / 768.0},
+		{"node": "RaisedPlatform4", "x": 1223.0 / 1378.0, "y": 486.0 / 768.0}
+	]
+
+	for platform_data in platform_layout:
+		var platform = get_node_or_null(platform_data.node)
+		if platform == null:
+			continue
+
+		platform.position = Vector2(
+			viewport_size.x * platform_data.x,
+			viewport_size.y * platform_data.y
+		)
+		platform.get_node("CollisionShape2D").scale = Vector2(
+			viewport_size.x / 1378.0,
+			viewport_size.y / 768.0
+		)
+		platform.get_node("Soil").hide()
+		platform.get_node("Moss").hide()
+
+	var ants = get_tree().get_nodes_in_group("enemies")
+	var platform_width = 190.0 * viewport_size.x / 1378.0
+	for index in range(mini(ants.size(), platform_layout.size())):
+		var ant = ants[index]
+		var platform_data = platform_layout[index]
+		var platform_center = Vector2(
+			viewport_size.x * platform_data.x,
+			viewport_size.y * platform_data.y
+		)
+		var platform_surface_y = platform_center.y + 12.0 * (
+			1.0 - viewport_size.y / 768.0
+		)
+		ant.global_position = Vector2(
+			platform_center.x,
+			platform_surface_y - 20.0
+		)
+		ant.velocity = Vector2.ZERO
+		ant.call(
+			"set_platform_patrol_bounds",
+			platform_center.x - platform_width * 0.5 + 16.0,
+			platform_center.x + platform_width * 0.5 - 16.0
+		)
