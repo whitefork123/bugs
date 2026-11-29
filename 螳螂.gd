@@ -9,7 +9,7 @@ signal death_animation_finished
 # 基本移動
 # ==============================
 const SPEED = 300.0
-const JUMP_FORCE = -500.0
+const JUMP_FORCE = -600.0
 const GRAVITY = 1200.0
 
 # ==============================

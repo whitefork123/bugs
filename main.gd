@@ -12,6 +12,8 @@ extends Node2D
 
 var main_camera: Camera2D
 var in_boss_room = false
+var camera_locked = false
+var camera_lock_position = Vector2.ZERO
 var camera_ready = false
 var intro_layer: CanvasLayer
 var intro_texture_rect: TextureRect
@@ -64,7 +66,9 @@ func _process(delta):
 
 	var viewport_size = get_viewport_rect().size
 
-	if in_boss_room and is_instance_valid(dragonfly):
+	if camera_locked:
+		main_camera.global_position = camera_lock_position
+	elif in_boss_room and is_instance_valid(dragonfly):
 		main_camera.global_position = Vector2(
 			viewport_size.x * 0.50,
 			viewport_size.y * 0.50
@@ -80,6 +84,13 @@ func _process(delta):
 		)
 
 	_update_boss_room_background()
+
+
+func lock_camera_at(position: Vector2):
+	camera_locked = true
+	camera_lock_position = position
+	if main_camera != null:
+		main_camera.global_position = position
 
 
 func _update_boss_room_background():
