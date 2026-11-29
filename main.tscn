@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://cldylerdyyhwj" path="res://圖片/background/bg_far_seamless.png" id="21_d13ii"]
 [ext_resource type="Texture2D" uid="uid://g8br3x3gfdx4" path="res://動畫/amt walk_1.png" id="22_0rl1p"]
 [ext_resource type="Texture2D" uid="uid://bbvxnq0a5tdhh" path="res://圖片/background/下載.png" id="22_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://cnhskf3q7e7sb" path="res://圖片/boss_room_ruins.png" id="boss_room_texture"]
 [ext_resource type="Script" uid="uid://cf4cu3muwtrjg" path="res://game_ui.gd" id="ui_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
@@ -844,6 +845,12 @@ position = Vector2(579.14276, 371)
 rotation = 6.2831855
 scale = Vector2(0.99916476, 0.82997876)
 texture = ExtResource("12_dg77c")
+
+[node name="BossRoomBackground" type="Sprite2D" parent="." unique_id=1942033510]
+z_index = -30
+position = Vector2(576, 324)
+scale = Vector2(0.8372093, 0.84375)
+texture = ExtResource("boss_room_texture")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1614199177]
 script = ExtResource("ui_script")
