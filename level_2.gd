@@ -8,6 +8,12 @@ const DESERT_FAR = preload("res://desert_far_background.png")
 const DESERT_MID = preload("res://desert_mid_background.png")
 const DESERT_FRONT = preload("res://desert_front_background.png")
 const BOSS_ROOM_BACKGROUND = preload("res://boss_room_background.jpg")
+const BOSS_ROOM_PLATFORM_LAYOUT = [
+	{"center": Vector2(273, 442), "width": 112},
+	{"center": Vector2(435, 512), "width": 118},
+	{"center": Vector2(948, 471), "width": 118},
+	{"center": Vector2(1197, 356), "width": 204}
+]
 
 @export_group("Desert Background")
 @export var desert_far_position: Vector2 = Vector2(541.4, 478)
@@ -41,17 +47,27 @@ func _configure_desert():
 	var far_background = level.get_node("farbackground/far") as Sprite2D
 	far_background.texture = DESERT_FAR
 	far_background.position = desert_far_position
+	_configure_seamless_background(
+		level.get_node("farbackground") as Parallax2D,
+		far_background
+	)
 	var mid_background = level.get_node("midbackground/mid") as Sprite2D
 	mid_background.texture = DESERT_MID
 	mid_background.position = desert_mid_position
 	mid_background.rotation = 0.0
+	_configure_seamless_background(
+		level.get_node("midbackground") as Parallax2D,
+		mid_background
+	)
 	var front_background = level.get_node("frontbackground/front") as Sprite2D
 	front_background.texture = DESERT_FRONT
 	front_background.position = desert_front_position
 	front_background.scale = Vector2.ONE
 	front_background.rotation = 0.0
-	var front_parallax = level.get_node("frontbackground") as Parallax2D
-	front_parallax.repeat_size = Vector2(DESERT_FRONT.get_width(), 0)
+	_configure_seamless_background(
+		level.get_node("frontbackground") as Parallax2D,
+		front_background
+	)
 
 	for platform_index in range(PLATFORM_POSITIONS.size()):
 		var platform = level.get_node("RaisedPlatform%d" % (platform_index + 1)) as StaticBody2D
@@ -81,6 +97,15 @@ func _configure_desert():
 	level.add_child(portal)
 
 
+func _configure_seamless_background(parallax: Parallax2D, sprite: Sprite2D):
+	var mirrored_sprite = sprite.duplicate() as Sprite2D
+	mirrored_sprite.name = "%sMirror" % sprite.name
+	mirrored_sprite.position = sprite.position + Vector2(sprite.texture.get_width(), 0)
+	mirrored_sprite.flip_h = not sprite.flip_h
+	parallax.add_child(mirrored_sprite)
+	parallax.repeat_size = Vector2(sprite.texture.get_width() * 2, 0)
+
+
 func _enter_boss_room(player):
 	if boss_room_entered or not is_instance_valid(player):
 		return
@@ -92,6 +117,10 @@ func _enter_boss_room(player):
 func _activate_boss_room(player):
 	player.velocity = Vector2.ZERO
 	player.global_position = Vector2(3500, 530)
+	level.call(
+		"lock_camera_at",
+		Vector2(3800, get_viewport_rect().size.y * 0.5)
+	)
 
 	var portal = level.get_node_or_null("PyramidPortal")
 	if portal != null:
@@ -113,7 +142,7 @@ func _create_boss_room():
 	var background = Sprite2D.new()
 	background.name = "BossRoomBackground"
 	background.texture = BOSS_ROOM_BACKGROUND
-	background.position = Vector2(3800, 530)
+	background.position = Vector2(3800, get_viewport_rect().size.y * 0.5)
 	background.z_index = -4
 	var fit_scale = maxf(
 		1152.0 / BOSS_ROOM_BACKGROUND.get_width(),
@@ -121,6 +150,17 @@ func _create_boss_room():
 	)
 	background.scale = Vector2.ONE * fit_scale
 	level.add_child(background)
+
+	var texture_center = BOSS_ROOM_BACKGROUND.get_size() * 0.5
+	for index in range(BOSS_ROOM_PLATFORM_LAYOUT.size()):
+		var platform_data = BOSS_ROOM_PLATFORM_LAYOUT[index]
+		var platform = level.get_node("RaisedPlatform%d" % (index + 1)) as StaticBody2D
+		var collision = platform.get_node("CollisionShape2D") as CollisionShape2D
+		platform.position = background.position + (platform_data.center - texture_center) * fit_scale
+		collision.position = Vector2(0, 12.0 * fit_scale)
+		collision.scale = Vector2(platform_data.width * fit_scale / 190.0, fit_scale)
+		platform.get_node("Soil").hide()
+		platform.get_node("Moss").hide()
 
 	_add_arena_wall(3300)
 	_add_arena_wall(4300)
