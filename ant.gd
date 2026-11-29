@@ -21,6 +21,9 @@ const DETECT_DISTANCE = 200.0
 
 var direction = 1
 var player = null
+var platform_patrol_enabled = false
+var platform_patrol_min_x = 0.0
+var platform_patrol_max_x = 0.0
 
 const MAX_HEALTH = 30
 var health = MAX_HEALTH
@@ -160,6 +163,7 @@ func _physics_process(delta):
 
 				velocity.x = direction * SPEED
 
+	_apply_platform_patrol_bounds(delta)
 	move_and_slide()
 
 	update_animation()
@@ -176,6 +180,29 @@ func _physics_process(delta):
 			" | X速度：", velocity.x,
 			" | X位置：", global_position.x
 		)
+
+
+func set_platform_patrol_bounds(min_x: float, max_x: float):
+	platform_patrol_enabled = true
+	platform_patrol_min_x = min_x
+	platform_patrol_max_x = max_x
+	start_position = global_position
+	current_state = AntState.PATROL
+
+
+func _apply_platform_patrol_bounds(delta: float):
+	if not platform_patrol_enabled:
+		return
+
+	var next_x = global_position.x + velocity.x * delta
+	if next_x < platform_patrol_min_x:
+		global_position.x = platform_patrol_min_x
+		velocity.x = 0.0
+		direction = 1
+	elif next_x > platform_patrol_max_x:
+		global_position.x = platform_patrol_max_x
+		velocity.x = 0.0
+		direction = -1
 
 
 func update_animation():
