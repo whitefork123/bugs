@@ -313,6 +313,9 @@ size = Vector2(70, 90)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
 size = Vector2(20000, 50)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_raised_platform"]
+size = Vector2(190, 24)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1bvp3"]
 size = Vector2(31, 55)
 
@@ -495,9 +498,6 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_57qmd"]
 size = Vector2(32, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_raised_platform"]
-size = Vector2(190, 24)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_birbe"]
 atlas = ExtResource("21_4k2k6")
 region = Rect2(0, 0, 109, 114)
@@ -626,73 +626,73 @@ position = Vector2(576, 600)
 position = Vector2(315, 0)
 shape = SubResource("RectangleShape2D_h2yge")
 
-[node name="RaisedPlatform1" type="StaticBody2D" parent="."]
+[node name="RaisedPlatform1" type="StaticBody2D" parent="." unique_id=520457183]
 position = Vector2(200, 500)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform1" unique_id=1974847621]
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_raised_platform")
 one_way_collision = true
 one_way_collision_margin = 4.0
 
-[node name="Soil" type="Polygon2D" parent="RaisedPlatform1"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
+[node name="Soil" type="Polygon2D" parent="RaisedPlatform1" unique_id=359806301]
 color = Color(0.25, 0.19, 0.12, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
 
-[node name="Moss" type="Polygon2D" parent="RaisedPlatform1"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
+[node name="Moss" type="Polygon2D" parent="RaisedPlatform1" unique_id=1845525987]
 color = Color(0.35, 0.53, 0.2, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
 
-[node name="RaisedPlatform2" type="StaticBody2D" parent="."]
+[node name="RaisedPlatform2" type="StaticBody2D" parent="." unique_id=1033363406]
 position = Vector2(480, 420)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform2" unique_id=581600059]
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_raised_platform")
 one_way_collision = true
 one_way_collision_margin = 4.0
 
-[node name="Soil" type="Polygon2D" parent="RaisedPlatform2"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
+[node name="Soil" type="Polygon2D" parent="RaisedPlatform2" unique_id=799213117]
 color = Color(0.25, 0.19, 0.12, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
 
-[node name="Moss" type="Polygon2D" parent="RaisedPlatform2"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
+[node name="Moss" type="Polygon2D" parent="RaisedPlatform2" unique_id=1896706529]
 color = Color(0.35, 0.53, 0.2, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
 
-[node name="RaisedPlatform3" type="StaticBody2D" parent="."]
+[node name="RaisedPlatform3" type="StaticBody2D" parent="." unique_id=1202112054]
 position = Vector2(760, 480)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform3"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform3" unique_id=507294898]
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_raised_platform")
 one_way_collision = true
 one_way_collision_margin = 4.0
 
-[node name="Soil" type="Polygon2D" parent="RaisedPlatform3"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
+[node name="Soil" type="Polygon2D" parent="RaisedPlatform3" unique_id=1289968875]
 color = Color(0.25, 0.19, 0.12, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
 
-[node name="Moss" type="Polygon2D" parent="RaisedPlatform3"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
+[node name="Moss" type="Polygon2D" parent="RaisedPlatform3" unique_id=2036370579]
 color = Color(0.35, 0.53, 0.2, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
 
-[node name="RaisedPlatform4" type="StaticBody2D" parent="."]
+[node name="RaisedPlatform4" type="StaticBody2D" parent="." unique_id=1732486713]
 position = Vector2(1040, 395)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform4"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RaisedPlatform4" unique_id=944542025]
 position = Vector2(0, 12)
 shape = SubResource("RectangleShape2D_raised_platform")
 one_way_collision = true
 one_way_collision_margin = 4.0
 
-[node name="Soil" type="Polygon2D" parent="RaisedPlatform4"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
+[node name="Soil" type="Polygon2D" parent="RaisedPlatform4" unique_id=931099831]
 color = Color(0.25, 0.19, 0.12, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 24, -95, 24)
 
-[node name="Moss" type="Polygon2D" parent="RaisedPlatform4"]
-polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
+[node name="Moss" type="Polygon2D" parent="RaisedPlatform4" unique_id=1113916]
 color = Color(0.35, 0.53, 0.2, 1)
+polygon = PackedVector2Array(-95, 0, 95, 0, 95, 6, -95, 6)
 
 [node name="boss" type="CharacterBody2D" parent="." unique_id=1223688250]
 position = Vector2(659, 257)
@@ -765,51 +765,51 @@ shape = SubResource("RectangleShape2D_57qmd")
 sprite_frames = SubResource("SpriteFrames_yf5fn")
 animation = &"walk"
 
-[node name="ant_2" type="CharacterBody2D" parent="."]
+[node name="ant_2" type="CharacterBody2D" parent="." unique_id=992238047]
 position = Vector2(145, 540)
 collision_layer = 7
 script = ExtResource("13_w48qg")
 
-[node name="Sprite2D" type="Sprite2D" parent="ant_2"]
+[node name="Sprite2D" type="Sprite2D" parent="ant_2" unique_id=677446429]
 position = Vector2(3, 2)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ant_2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ant_2" unique_id=1721423826]
 position = Vector2(-1, 0)
 shape = SubResource("RectangleShape2D_57qmd")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant_2"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant_2" unique_id=1028074635]
 sprite_frames = SubResource("SpriteFrames_yf5fn")
 animation = &"walk"
 
-[node name="ant_3" type="CharacterBody2D" parent="."]
+[node name="ant_3" type="CharacterBody2D" parent="." unique_id=763498588]
 position = Vector2(850, 540)
 collision_layer = 7
 script = ExtResource("13_w48qg")
 
-[node name="Sprite2D" type="Sprite2D" parent="ant_3"]
+[node name="Sprite2D" type="Sprite2D" parent="ant_3" unique_id=1825716215]
 position = Vector2(3, 2)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ant_3"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ant_3" unique_id=2083771153]
 position = Vector2(-1, 0)
 shape = SubResource("RectangleShape2D_57qmd")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant_3"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant_3" unique_id=460074476]
 sprite_frames = SubResource("SpriteFrames_yf5fn")
 animation = &"walk"
 
-[node name="ant_4" type="CharacterBody2D" parent="."]
+[node name="ant_4" type="CharacterBody2D" parent="." unique_id=1779500452]
 position = Vector2(1060, 540)
 collision_layer = 7
 script = ExtResource("13_w48qg")
 
-[node name="Sprite2D" type="Sprite2D" parent="ant_4"]
+[node name="Sprite2D" type="Sprite2D" parent="ant_4" unique_id=305652295]
 position = Vector2(3, 2)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ant_4"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ant_4" unique_id=1376948452]
 position = Vector2(-1, 0)
 shape = SubResource("RectangleShape2D_57qmd")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant_4"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ant_4" unique_id=235546668]
 sprite_frames = SubResource("SpriteFrames_yf5fn")
 animation = &"walk"
 

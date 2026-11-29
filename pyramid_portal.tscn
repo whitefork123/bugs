@@ -1,21 +1,20 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dl88p7n6aboq4"]
 
-[ext_resource type="Script" path="res://pyramid_portal.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://pyramid_portal.svg" id="2_texture"]
+[ext_resource type="Script" uid="uid://b140hxmgnox82" path="res://pyramid_portal.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cl7rap18acjxy" path="res://pyramid_portal.svg" id="2_texture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
 size = Vector2(96, 116)
 
-[node name="PyramidPortal" type="Area2D"]
+[node name="PyramidPortal" type="Area2D" unique_id=1788765432]
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("1_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=671813603]
 position = Vector2(0, -58)
 shape = SubResource("RectangleShape2D_portal")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=450955825]
 position = Vector2(0, -144)
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("2_texture")
