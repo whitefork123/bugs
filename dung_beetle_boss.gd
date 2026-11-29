@@ -9,7 +9,7 @@ const PHASE_ONE_START_SPEED = 150.0
 const PHASE_ONE_ACCELERATION = 185.0
 const PHASE_ONE_MAX_SPEED = 560.0
 const PHASE_ONE_SPEED_INCREMENT = 35.0
-const PHASE_ONE_STUN_DURATION = 2.2
+const PHASE_ONE_STUN_DURATION = 2.0
 const PHASE_ONE_DAMAGE = 24
 const PHASE_TWO_DAMAGE = 14
 const PHASE_TWO_WARNING_DURATION = 0.9
@@ -257,22 +257,51 @@ func _update_warning_markers():
 
 
 func _fire_phase_two_wave():
-	var directions: Array[Vector2] = [
-		Vector2.RIGHT,
-		Vector2.LEFT,
-		Vector2.DOWN,
-		Vector2.UP
+	var camera = get_viewport().get_camera_2d()
+	var camera_position = camera.global_position if camera != null else global_position
+	var viewport_size = get_viewport_rect().size
+	var view_top = camera_position.y - viewport_size.y * 0.5
+	var min_lane_y = view_top + 48.0
+	var max_lane_y = minf(view_top + viewport_size.y - 72.0, 550.0)
+	var min_lane_x = ARENA_LEFT_INNER + 40.0
+	var max_lane_x = ARENA_RIGHT_INNER - 40.0
+	var side_y = warning_origins[0].y
+	var side_lanes: Array[float] = [
+		clampf(side_y - 70.0, min_lane_y, max_lane_y),
+		side_y,
+		clampf(side_y + 70.0, min_lane_y, max_lane_y)
 	]
-	for index in range(warning_origins.size()):
-		var origin = warning_origins[index]
-		var projectile = DUNG_BALL_PROJECTILE_SCENE.instantiate() as DungBallProjectile
-		projectile.direction = directions[index]
-		projectile.speed = PHASE_TWO_PROJECTILE_SPEED
-		projectile.damage = PHASE_TWO_DAMAGE
-		active_projectiles.append(projectile)
-		get_parent().add_child(projectile)
-		projectile.global_position = origin
+	var top_x = warning_origins[2].x
+	var top_lanes: Array[float] = [
+		clampf(top_x - 100.0, min_lane_x, max_lane_x),
+		top_x,
+		clampf(top_x + 100.0, min_lane_x, max_lane_x)
+	]
+	var bottom_x = warning_origins[3].x
+	var bottom_lanes: Array[float] = [
+		clampf(bottom_x - 60.0, min_lane_x, max_lane_x),
+		clampf(bottom_x, min_lane_x, max_lane_x),
+		clampf(bottom_x + 60.0, min_lane_x, max_lane_x)
+	]
+
+	for lane_y in side_lanes:
+		_spawn_phase_two_projectile(Vector2(warning_origins[0].x, lane_y), Vector2.RIGHT)
+		_spawn_phase_two_projectile(Vector2(warning_origins[1].x, lane_y), Vector2.LEFT)
+	for lane_x in top_lanes:
+		_spawn_phase_two_projectile(Vector2(lane_x, warning_origins[2].y), Vector2.DOWN)
+	for lane_x in bottom_lanes:
+		_spawn_phase_two_projectile(Vector2(lane_x, warning_origins[3].y), Vector2.UP)
 	barrage_shot_timer = PHASE_TWO_SHOT_INTERVAL
+
+
+func _spawn_phase_two_projectile(origin: Vector2, direction: Vector2):
+	var projectile = DUNG_BALL_PROJECTILE_SCENE.instantiate() as DungBallProjectile
+	projectile.direction = direction
+	projectile.speed = PHASE_TWO_PROJECTILE_SPEED
+	projectile.damage = PHASE_TWO_DAMAGE
+	active_projectiles.append(projectile)
+	get_parent().add_child(projectile)
+	projectile.global_position = origin
 
 
 func _create_stun_indicator():
