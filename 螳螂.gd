@@ -100,6 +100,12 @@ var health = 100
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 var animation_locked = false
 var is_dead = false
+
+var shield_glow: Line2D
+var shield_line: Line2D
+var shield_flash_timer = 0.0
+var shield_flash_phase = false
+
 # ==============================
 # 受擊擊退系統
 # ==============================
@@ -113,6 +119,8 @@ func _ready():
 	print("目前玩家節點：", get_path())
 	print("AttackArea：", attack_area)
 
+	create_directional_shield()
+
 	if health_bar != null:
 		health_bar.value = health
 
@@ -125,10 +133,28 @@ func _ready():
 		anim.play("idle")
 
 
+func create_directional_shield():
+	shield_glow = Line2D.new()
+	shield_glow.width = 18.0
+	shield_glow.default_color = Color(0.2, 0.65, 1.0, 0.35)
+	shield_glow.visible = false
+	shield_glow.z_index = 3
+	add_child(shield_glow)
+
+	shield_line = Line2D.new()
+	shield_line.width = 5.0
+	shield_line.default_color = Color(0.75, 0.9, 1.0, 0.95)
+	shield_line.visible = false
+	shield_line.z_index = 4
+	add_child(shield_line)
+
+
 func _physics_process(delta):
 
 	if is_dead:
 		return
+
+	update_shield_flash(delta)
 
 	# ==============================
 	# 命中停頓
@@ -270,6 +296,8 @@ func _physics_process(delta):
 			perfect_block_timer = PERFECT_BLOCK_TIME
 			is_normal_blocking = false
 			block_drain_timer = 0.0
+			play_block_animation()
+			start_perfect_block_flash()
 
 			print("開始完美格擋！目前體力：", stamina)
 		else:
@@ -357,6 +385,7 @@ func _physics_process(delta):
 
 	# 更新一般移動／格擋動畫
 	update_animation()
+	update_directional_shield()
 
 
 # ==================================
@@ -372,7 +401,7 @@ func attack_boss():
 		return
 
 	attack_timer = attack_cooldown
-	play_action_animation("attack")
+	play_directional_attack_animation("attack", attack_direction)
 
 	# 設定四方向攻擊位置
 	if attack_direction == Vector2.UP:
@@ -455,6 +484,7 @@ func try_perfect_block():
 
 		perfect_block_timer = 0
 		counter_timer = COUNTER_TIME
+		start_perfect_block_flash()
 
 		print("完美格擋成功！可以反擊！")
 
@@ -467,6 +497,7 @@ func try_perfect_block():
 # 玩家受到傷害
 # ==================================
 func take_damage(damage):
+	var received_damage = damage
 
 	if dash_invincible_timer > 0:
 		print("衝刺無敵！沒有受到傷害！")
@@ -475,17 +506,25 @@ func take_damage(damage):
 	if perfect_block_timer > 0:
 		perfect_block_timer = 0
 		counter_timer = COUNTER_TIME
+		play_block_animation()
+		start_perfect_block_flash()
 
 		print("完美格擋！完全沒有受到傷害！")
 		return
 
-	health -= damage
-	play_action_animation("hit")
+	if is_normal_blocking:
+		var blocked_damage = ceili(damage * 0.5)
+		health -= blocked_damage
+		received_damage = blocked_damage
+		play_block_animation()
+	else:
+		health -= damage
+		play_action_animation("hit")
 
 	if health_bar != null:
 		health_bar.value = health
 
-	print("玩家受到 ", damage, " 傷害，目前血量：", health)
+	print("玩家受到 ", received_damage, " 傷害，目前血量：", health)
 
 	if health <= 0:
 		die()
@@ -520,6 +559,102 @@ func play_action_animation(animation_name: String):
 
 	animation_locked = true
 	anim.flip_h = facing_direction < 0
+	anim.rotation_degrees = 0
+	set_animation(animation_name)
+
+
+func play_block_animation():
+	if anim == null or is_dead:
+		return
+
+	anim.flip_h = facing_direction < 0
+	anim.rotation_degrees = 0
+	anim.play("block")
+
+
+func start_perfect_block_flash():
+	shield_flash_timer = 0.24
+	shield_flash_phase = true
+
+
+func update_shield_flash(delta):
+	if shield_flash_timer > 0:
+		shield_flash_timer -= delta
+		shield_flash_phase = !shield_flash_phase
+
+		if shield_flash_phase:
+			shield_glow.default_color = Color(0.2, 0.65, 1.0, 0.75)
+			shield_line.default_color = Color(0.95, 0.98, 1.0, 1.0)
+		else:
+			shield_glow.default_color = Color(0.55, 0.85, 1.0, 0.55)
+			shield_line.default_color = Color(0.55, 0.75, 1.0, 1.0)
+	else:
+		shield_glow.default_color = Color(0.2, 0.65, 1.0, 0.35)
+		shield_line.default_color = Color(0.75, 0.9, 1.0, 0.95)
+
+
+func update_directional_shield():
+	if shield_glow == null or shield_line == null:
+		return
+
+	var blocking = is_normal_blocking or perfect_block_timer > 0
+	shield_glow.visible = blocking
+	shield_line.visible = blocking
+
+	if not blocking:
+		return
+
+	var shield_points = PackedVector2Array()
+	var direction = facing_direction
+
+	if attack_direction == Vector2.UP:
+		shield_points.append_array(PackedVector2Array([
+			Vector2(-42, -38), Vector2(-25, -52), Vector2(0, -60),
+			Vector2(25, -52), Vector2(42, -38)
+		]))
+	elif attack_direction == Vector2.DOWN:
+		shield_points.append_array(PackedVector2Array([
+			Vector2(-42, 38), Vector2(-25, 52), Vector2(0, 60),
+			Vector2(25, 52), Vector2(42, 38)
+		]))
+	elif direction < 0:
+		shield_points.append_array(PackedVector2Array([
+			Vector2(-42, -45), Vector2(-55, -25), Vector2(-60, 0),
+			Vector2(-55, 25), Vector2(-42, 45)
+		]))
+	else:
+		shield_points.append_array(PackedVector2Array([
+			Vector2(42, -45), Vector2(55, -25), Vector2(60, 0),
+			Vector2(55, 25), Vector2(42, 45)
+		]))
+
+	shield_glow.points = shield_points
+	shield_line.points = shield_points
+
+
+func play_directional_attack_animation(animation_name: String, direction: Vector2):
+	if anim == null or is_dead:
+		return
+
+	animation_locked = true
+
+	if direction == Vector2.UP:
+		anim.flip_h = false
+		anim.rotation_degrees = -90
+	elif direction == Vector2.DOWN:
+		anim.flip_h = false
+		anim.rotation_degrees = 90
+	else:
+		anim.rotation_degrees = 0
+		anim.flip_h = direction == Vector2.LEFT or facing_direction < 0
+
+	set_animation(animation_name)
+
+
+func set_animation(animation_name: String):
+	if anim == null or anim.animation == animation_name:
+		return
+
 	anim.play(animation_name)
 
 
@@ -528,21 +663,19 @@ func update_animation():
 		return
 
 	anim.flip_h = facing_direction < 0
+	anim.rotation_degrees = 0
 
 	# 格擋動畫：按住 Shift 時播放
 	if is_normal_blocking or perfect_block_timer > 0:
-		if anim.animation != "block":
-			anim.play("block")
+		set_animation("block")
 
 	# 跑步動畫
 	elif abs(velocity.x) > 1:
-		if anim.animation != "run":
-			anim.play("run")
+		set_animation("run")
 
 	# 站立動畫
 	else:
-		if anim.animation != "idle":
-			anim.play("idle")
+		set_animation("idle")
 
 
 func _on_animation_finished():
@@ -557,6 +690,8 @@ func _on_animation_finished():
 	# 攻擊、衝刺攻擊、受傷動畫播放完後解除鎖定
 	if anim.animation == "attack" or anim.animation == "pushattack" or anim.animation == "hit":
 		animation_locked = false
+		anim.rotation_degrees = 0
+		update_animation()
 
 
 # ==============================

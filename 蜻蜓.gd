@@ -22,6 +22,7 @@ const SPIT_ANGLES = [-10.0, -20.0, 0.0, 20.0, 10.0]
 const CIRCLE_BULLET_COUNT = 16
 const CIRCLE_BULLET_DAMAGE = 8
 const CIRCLE_BULLET_SPEED = 250.0
+const CIRCLE_BULLET_INTERVAL = 0.045
 
 const WINDUP_TIME = 0.8
 const RECOVERY_TIME = 1.0
@@ -47,6 +48,7 @@ var max_health = 100
 var health = 100
 
 @onready var health_bar = $ProgressBar
+@onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
 var player
 var special_timer = 0.0
@@ -65,8 +67,13 @@ var dive_wait_timer = 0.0
 var is_waiting_after_dive = false
 
 var is_spitting = false
+var is_circle_spitting = false
 var spit_count = 0
 var spit_timer = 0.0
+var spit_direction = Vector2.RIGHT
+var circle_bullet_index = 0
+var circle_bullet_timer = 0.0
+var circle_spit_angle = 0.0
 var stun_finished = false
 
 
@@ -76,6 +83,9 @@ func _ready():
 	randomize()
 	player = get_tree().get_first_node_in_group("player")
 
+	if anim != null:
+		anim.play("idle")
+
 	if player != null:
 		choose_hover_position()
 
@@ -84,6 +94,8 @@ func _physics_process(delta):
 		player = get_tree().get_first_node_in_group("player")
 		if player == null:
 			return
+
+	update_dragonfly_animation()
 
 	special_timer -= delta
 
@@ -96,6 +108,7 @@ func _physics_process(delta):
 
 			is_diving = false
 			is_spitting = false
+			is_circle_spitting = false
 			is_preparing_dive = false
 			spit_count = 0
 
@@ -151,17 +164,37 @@ func _physics_process(delta):
 
 			if spit_count >= SPIT_COUNT:
 				is_spitting = false
-
-				# 發射 360 度環形彈幕
-				shoot_circle_bullets()
-
-				is_preparing_dive = true
-				windup_timer = WINDUP_TIME
-				print("酸液與環形彈幕攻擊完成！準備俯衝！")
+				is_circle_spitting = true
+				circle_bullet_index = 0
+				circle_bullet_timer = 0.0
+				circle_spit_angle = 0.0
 			else:
 				spit_timer = SPIT_INTERVAL
 
 		return
+
+	if is_circle_spitting:
+		velocity = Vector2.ZERO
+		circle_bullet_timer -= delta
+
+		if circle_bullet_timer <= 0:
+			shoot_circle_bullet(circle_bullet_index)
+			circle_bullet_index += 1
+			circle_bullet_timer = CIRCLE_BULLET_INTERVAL
+
+			if circle_bullet_index >= CIRCLE_BULLET_COUNT:
+				circle_spit_angle = TAU
+				is_circle_spitting = false
+				is_preparing_dive = true
+				windup_timer = WINDUP_TIME
+				print("360 度吐汁完成！準備俯衝！")
+				return
+
+		var bullet_progress = 1.0 - clampf(circle_bullet_timer / CIRCLE_BULLET_INTERVAL, 0.0, 1.0)
+		circle_spit_angle = TAU * (circle_bullet_index - 1 + bullet_progress) / CIRCLE_BULLET_COUNT
+
+		return
+
 	# 俯衝前預警
 	if is_preparing_dive:
 		windup_timer -= delta
@@ -222,9 +255,54 @@ func _physics_process(delta):
 		is_spitting = true
 		spit_count = 0
 		spit_timer = 0.0
+		spit_direction = global_position.direction_to(player.global_position)
 		special_timer = SPECIAL_COOLDOWN
 
 		print("蜻蜓 Boss 開始吐出酸液！")
+
+
+func update_dragonfly_animation():
+	if anim == null:
+		return
+
+	var animation_name = "idle"
+
+	if is_diving:
+		animation_name = "dive"
+		orient_animation_to_direction(velocity)
+	elif is_circle_spitting:
+		animation_name = "spit_360"
+		orient_animation_to_direction(Vector2.RIGHT.rotated(circle_spit_angle))
+	elif is_spitting:
+		animation_name = "spit"
+		orient_animation_to_direction(spit_direction)
+	elif is_preparing_dive:
+		animation_name = "dive"
+		anim.rotation = 0
+		anim.flip_h = global_position.x > player.global_position.x
+	elif is_recovering or abs(velocity.x) > 1 or abs(velocity.y) > 1:
+		animation_name = "fly"
+		anim.rotation = 0
+		anim.flip_h = global_position.x > player.global_position.x
+	else:
+		anim.rotation = 0
+		anim.flip_h = global_position.x > player.global_position.x
+
+	if anim.animation != animation_name:
+		anim.play(animation_name)
+
+
+func orient_animation_to_direction(direction: Vector2):
+	if direction.length_squared() < 0.001:
+		anim.rotation = 0
+		return
+
+	var angle = direction.angle()
+	anim.flip_h = angle > PI / 2.0 or angle < -PI / 2.0
+	if anim.flip_h:
+		angle = wrapf(angle + PI, -PI, PI)
+
+	anim.rotation = angle
 
 
 
@@ -237,6 +315,7 @@ func shoot_acid():
 	var base_direction = global_position.direction_to(player.global_position)
 	var angle = SPIT_ANGLES[spit_count]
 	var shot_direction = base_direction.rotated(deg_to_rad(angle))
+	spit_direction = shot_direction
 
 	projectile.direction = shot_direction
 	projectile.damage = SPIT_DAMAGE
@@ -246,23 +325,20 @@ func shoot_acid():
 
 	print("Boss 酸液第 ", spit_count + 1, " 發！角度：", angle)
 
-func shoot_circle_bullets():
+func shoot_circle_bullet(index: int):
 	if acid_projectile_scene == null:
 		return
 
-	for i in range(CIRCLE_BULLET_COUNT):
-		var projectile = acid_projectile_scene.instantiate()
+	var projectile = acid_projectile_scene.instantiate()
+	var angle = TAU * index / CIRCLE_BULLET_COUNT
+	var direction = Vector2.RIGHT.rotated(angle)
 
-		var angle = TAU * i / CIRCLE_BULLET_COUNT
-		var direction = Vector2.RIGHT.rotated(angle)
+	projectile.direction = direction
+	projectile.damage = CIRCLE_BULLET_DAMAGE
+	projectile.speed = CIRCLE_BULLET_SPEED
 
-		projectile.direction = direction
-		projectile.damage = CIRCLE_BULLET_DAMAGE
-
-		get_tree().current_scene.add_child(projectile)
-		projectile.global_position = global_position
-
-	print("蜻蜓 Boss 發射 16 顆環形彈幕！")
+	get_tree().current_scene.add_child(projectile)
+	projectile.global_position = global_position
 
 func start_dive():
 	is_diving = true
