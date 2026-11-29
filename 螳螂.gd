@@ -93,8 +93,8 @@ var health = 100
 @onready var health_bar = get_node_or_null("blood")
 @onready var attack_area = get_node_or_null("AttackArea")
 
-@onready var dash_cooldown_text = get_tree().current_scene.get_node_or_null("UI/DashCooldownText")
-@onready var stamina_bar = get_tree().current_scene.get_node_or_null("UI/StaminaBar")
+@onready var dash_cooldown_text = get_parent().get_node_or_null("UI/DashCooldownText")
+@onready var stamina_bar = get_parent().get_node_or_null("UI/StaminaBar")
 
 # ==============================
 # 動畫系統（新增）

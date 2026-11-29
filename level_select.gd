@@ -1,6 +1,7 @@
 extends Control
 
 const GAME_SCENE = "res://main.tscn"
+const SECOND_LEVEL_SCENE = "res://level_2.tscn"
 const PANEL_COLOR = Color(0.055, 0.08, 0.10, 0.96)
 const BORDER_COLOR = Color(0.47, 0.68, 0.34, 1.0)
 const TEXT_COLOR = Color(0.92, 0.96, 0.79, 1.0)
@@ -81,8 +82,7 @@ func _build_interface():
 	first_level.pressed.connect(_start_first_level)
 	add_child(first_level)
 
-	var second_marker = _make_button("？？？\n未解鎖", MUTED_COLOR)
-	second_marker.disabled = true
+	var second_marker = _make_button("第 2 關\n沙漠金字塔", ACCENT_COLOR)
 	second_marker.anchor_left = 0.48
 	second_marker.anchor_top = 0.42
 	second_marker.anchor_right = 0.48
@@ -91,6 +91,7 @@ func _build_interface():
 	second_marker.offset_top = -30
 	second_marker.offset_right = 58
 	second_marker.offset_bottom = 30
+	second_marker.pressed.connect(_start_second_level)
 	add_child(second_marker)
 
 	var third_marker = _make_button("？？？\n未解鎖", MUTED_COLOR)
@@ -116,12 +117,12 @@ func _build_interface():
 	var details = VBoxContainer.new()
 	details.add_theme_constant_override("separation", 12)
 	detail_panel.add_child(details)
-	details.add_child(_make_label("AVAILABLE", 14, ACCENT_COLOR))
-	details.add_child(_make_label("第 1 關", 18, MUTED_COLOR))
-	details.add_child(_make_label("蟲林前哨", 26, TEXT_COLOR))
-	details.add_child(_make_label("深入森林，迎戰守關首領。", 15, TEXT_COLOR))
+	details.add_child(_make_label("已開放關卡", 14, ACCENT_COLOR))
+	details.add_child(_make_label("第 1 關　蟲林前哨", 19, TEXT_COLOR))
+	details.add_child(_make_label("第 2 關　沙漠金字塔", 19, TEXT_COLOR))
+	details.add_child(_make_label("避開仙人掌，穿越金字塔。", 15, TEXT_COLOR))
 
-	var start_hint = _make_label("點擊地圖上的第 1 關即可進入。", 13, MUTED_COLOR)
+	var start_hint = _make_label("點擊地圖上的關卡進入。", 13, MUTED_COLOR)
 	start_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(start_hint)
 
@@ -175,3 +176,9 @@ func _start_first_level():
 	var error = get_tree().change_scene_to_file(GAME_SCENE)
 	if error != OK:
 		push_error("無法載入第 1 關：%s" % error_string(error))
+
+
+func _start_second_level():
+	var error = get_tree().change_scene_to_file(SECOND_LEVEL_SCENE)
+	if error != OK:
+		push_error("無法載入第 2 關：%s" % error_string(error))

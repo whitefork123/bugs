@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="648" viewBox="0 0 1152 648">
+  <defs>
+    <linearGradient id="sand" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8aa59"/>
+      <stop offset="0.12" stop-color="#ca8248"/>
+      <stop offset="1" stop-color="#804b3a"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 548 Q140 520 260 546 T500 540 T760 548 T980 535 T1200 548 V648 H0Z" fill="url(#sand)"/>
+  <path d="M0 564 Q180 542 350 564 T700 558 T1040 562 T1200 554" fill="none" stroke="#f2c276" stroke-width="8"/>
+  <g fill="#f4c77c" opacity="0.72">
+    <path d="M140 590h34v5h-34z"/>
+    <path d="M400 612h46v5h-46z"/>
+    <path d="M715 587h28v5h-28z"/>
+    <path d="M940 620h42v5h-42z"/>
+  </g>
+  <g fill="#684238" opacity="0.58">
+    <path d="M0 625 Q160 600 320 628 T650 620 T960 630 T1200 616 V648 H0Z"/>
+  </g>
+</svg>

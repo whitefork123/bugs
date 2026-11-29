@@ -124,6 +124,9 @@ func _connect_level_progress():
 	if player != null and player.has_signal("death_animation_finished"):
 		player.connect("death_animation_finished", _show_death_screen)
 
+	if get_parent().get("level_variant") == "desert":
+		return
+
 	var first_boss = get_parent().get_node_or_null("boss")
 	if first_boss != null and first_boss.has_signal("enemy_died"):
 		first_boss.connect("enemy_died", _on_boss_defeated)
@@ -154,15 +157,15 @@ func _build_pause_menu():
 	pause_overlay.visible = false
 	add_child(pause_overlay)
 
-	var panel = _make_panel("PauseMenu", Vector2(380, 420))
+	var panel = _make_panel("PauseMenu", Vector2(380, 470))
 	panel.anchor_left = 0.5
 	panel.anchor_top = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -190
-	panel.offset_top = -210
+	panel.offset_top = -235
 	panel.offset_right = 190
-	panel.offset_bottom = 210
+	panel.offset_bottom = 235
 	panel.z_index = 1
 	panel.reparent(pause_overlay, false)
 
@@ -186,7 +189,7 @@ func _build_pause_menu():
 	layout.add_child(instructions)
 
 	layout.add_child(_make_label("LEVEL", 15, GREEN_COLOR))
-	layout.add_child(_make_label("第 1 關：蟲林前哨", 15, TEXT_COLOR))
+	layout.add_child(_make_label(str(get_parent().get("level_title")), 15, TEXT_COLOR))
 	level_progress_label = _make_label("首領進度  0 / 2", 13, TEXT_COLOR)
 	layout.add_child(level_progress_label)
 	level_progress_bar = _make_bar(GREEN_COLOR)
@@ -205,6 +208,12 @@ func _build_pause_menu():
 	_style_button(restart_button)
 	restart_button.pressed.connect(_restart_game)
 	layout.add_child(restart_button)
+
+	var level_select_button = Button.new()
+	level_select_button.text = "重新選擇關卡"
+	_style_button(level_select_button)
+	level_select_button.pressed.connect(_return_to_level_select)
+	layout.add_child(level_select_button)
 
 	pause_overlay.visible = false
 	assert(panel.get_parent() == pause_overlay)
