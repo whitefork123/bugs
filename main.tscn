@@ -310,7 +310,7 @@ animations = [{
 size = Vector2(70, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
-size = Vector2(1152, 50)
+size = Vector2(1149, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1bvp3"]
 size = Vector2(31, 55)
@@ -695,6 +695,7 @@ shape = SubResource("RectangleShape2D_yf5fn")
 position = Vector2(576, 600)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ground" unique_id=737135961]
+position = Vector2(-1.5, 0)
 shape = SubResource("RectangleShape2D_h2yge")
 
 [node name="boss" type="CharacterBody2D" parent="." unique_id=1223688250]
