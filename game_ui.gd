@@ -14,6 +14,9 @@ var dash_label: Label
 var boss_panel: PanelContainer
 var boss_name_label: Label
 var boss_health_bar: ProgressBar
+var level_progress_label: Label
+var level_progress_bar: ProgressBar
+var defeated_boss_count = 0
 var pause_overlay: ColorRect
 var pause_button: Button
 
@@ -26,6 +29,7 @@ func _ready():
 	_build_player_hud()
 	_build_boss_hud()
 	_build_pause_menu()
+	_connect_level_progress()
 
 
 func _process(_delta):
@@ -109,6 +113,16 @@ func _build_boss_hud():
 	layout.add_child(boss_health_bar)
 
 
+func _connect_level_progress():
+	var first_boss = get_parent().get_node_or_null("boss")
+	if first_boss != null and first_boss.has_signal("enemy_died"):
+		first_boss.connect("enemy_died", _on_boss_defeated)
+
+	var dragonfly = get_parent().get_node_or_null("蜻蜓")
+	if dragonfly != null:
+		dragonfly.tree_exited.connect(_on_boss_defeated)
+
+
 func _build_pause_menu():
 	pause_button = Button.new()
 	pause_button.text = "PAUSE"
@@ -130,15 +144,15 @@ func _build_pause_menu():
 	pause_overlay.visible = false
 	add_child(pause_overlay)
 
-	var panel = _make_panel("PauseMenu", Vector2(360, 350))
+	var panel = _make_panel("PauseMenu", Vector2(380, 420))
 	panel.anchor_left = 0.5
 	panel.anchor_top = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
-	panel.offset_left = -180
-	panel.offset_top = -175
-	panel.offset_right = 180
-	panel.offset_bottom = 175
+	panel.offset_left = -190
+	panel.offset_top = -210
+	panel.offset_right = 190
+	panel.offset_bottom = 210
 	panel.z_index = 1
 	panel.reparent(pause_overlay, false)
 
@@ -160,6 +174,15 @@ func _build_pause_menu():
 	instructions.add_theme_constant_override("shadow_offset_x", 1)
 	instructions.add_theme_constant_override("shadow_offset_y", 1)
 	layout.add_child(instructions)
+
+	layout.add_child(_make_label("LEVEL", 15, GREEN_COLOR))
+	layout.add_child(_make_label("第 1 關：蟲林前哨", 15, TEXT_COLOR))
+	level_progress_label = _make_label("首領進度  0 / 2", 13, TEXT_COLOR)
+	layout.add_child(level_progress_label)
+	level_progress_bar = _make_bar(GREEN_COLOR)
+	level_progress_bar.max_value = 2
+	level_progress_bar.custom_minimum_size = Vector2(0, 14)
+	layout.add_child(level_progress_bar)
 
 	var resume_button = Button.new()
 	resume_button.text = "RESUME"
@@ -213,6 +236,16 @@ func _update_boss_hud():
 	var world_health_bar = active_boss.get_node_or_null("ProgressBar")
 	if world_health_bar != null:
 		world_health_bar.hide()
+
+
+func _on_boss_defeated():
+	defeated_boss_count = mini(defeated_boss_count + 1, 2)
+	level_progress_bar.value = defeated_boss_count
+
+	if defeated_boss_count >= 2:
+		level_progress_label.text = "關卡完成！"
+	else:
+		level_progress_label.text = "首領進度  %d / 2" % defeated_boss_count
 
 
 func _toggle_pause():

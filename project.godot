@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="bugs"
-run/main_scene="uid://do2knod43h82y"
+run/main_scene="res://level_select.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 

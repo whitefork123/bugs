@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://duatdtngdyx4v" path="res://螳螂.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://bjwimjttnj4et" path="res://main.gd" id="1_lquwl"]
-[ext_resource type="Script" uid="uid://cf4cu3muwtrjg" path="res://game_ui.gd" id="ui_script"]
 [ext_resource type="Script" uid="uid://ba5t0euux7qp1" path="res://Boss.gd" id="2_h2yge"]
 [ext_resource type="Texture2D" uid="uid://ln48wxm2qxlr" path="res://動畫/attack_1.png" id="3_4c57u"]
 [ext_resource type="Texture2D" uid="uid://dpqxf4t3m0ofk" path="res://動畫/block_1 (1).png" id="4_0odxb"]
@@ -24,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://cldylerdyyhwj" path="res://圖片/background/bg_far_seamless.png" id="21_d13ii"]
 [ext_resource type="Texture2D" uid="uid://g8br3x3gfdx4" path="res://動畫/amt walk_1.png" id="22_0rl1p"]
 [ext_resource type="Texture2D" uid="uid://bbvxnq0a5tdhh" path="res://圖片/background/下載.png" id="22_1u8w0"]
+[ext_resource type="Script" uid="uid://cf4cu3muwtrjg" path="res://game_ui.gd" id="ui_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
