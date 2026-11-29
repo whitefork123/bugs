@@ -2,24 +2,34 @@ extends Control
 
 const GAME_SCENE = "res://main.tscn"
 const SECOND_LEVEL_SCENE = "res://level_2.tscn"
-const PANEL_COLOR = Color(0.055, 0.08, 0.10, 0.96)
-const BORDER_COLOR = Color(0.47, 0.68, 0.34, 1.0)
-const TEXT_COLOR = Color(0.92, 0.96, 0.79, 1.0)
-const MUTED_COLOR = Color(0.62, 0.71, 0.61, 1.0)
-const ACCENT_COLOR = Color(0.67, 0.91, 0.34, 1.0)
+const FAR_BACKGROUND = preload("res://圖片/background/bg_far_seamless.png")
+const MID_BACKGROUND = preload("res://圖片/background/下載.png")
+const FRONT_BACKGROUND = preload("res://圖片/background/bg_front.png")
+const PLAYER_PORTRAIT = preload("res://圖片/圖片/idel_1.png")
+const PANEL_COLOR = Color(0.055, 0.075, 0.11, 0.94)
+const BORDER_COLOR = Color(0.45, 0.68, 0.31, 1.0)
+const TEXT_COLOR = Color(0.91, 0.96, 0.78, 1.0)
+const MUTED_COLOR = Color(0.65, 0.75, 0.61, 1.0)
+const ACCENT_COLOR = Color(0.62, 0.88, 0.28, 1.0)
 
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_interface()
 	queue_redraw()
 
 
 func _draw():
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.045, 0.055, 1.0))
+	var viewport_scale = size / Vector2(1152, 648)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.55, 0.8, 0.96, 1.0))
+	draw_texture_rect(FAR_BACKGROUND, Rect2(Vector2(5, 210) * viewport_scale, size), false)
+	draw_texture_rect(MID_BACKGROUND, Rect2(Vector2(2, 87) * viewport_scale, size), false)
+	draw_texture_rect(FRONT_BACKGROUND, Rect2(Vector2(3, 47) * viewport_scale, size), false)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.035, 0.04, 0.32))
 
 	var map_rect = Rect2(size.x * 0.035, size.y * 0.14, size.x * 0.70, size.y * 0.80)
-	draw_rect(map_rect, Color(0.08, 0.14, 0.12, 1.0))
+	draw_rect(map_rect, Color(0.055, 0.10, 0.075, 0.68))
 
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(map_rect.position.x, map_rect.position.y + map_rect.size.y * 0.23),
@@ -29,16 +39,7 @@ func _draw():
 		Vector2(map_rect.position.x + map_rect.size.x * 0.82, map_rect.position.y + map_rect.size.y),
 		Vector2(map_rect.position.x + map_rect.size.x * 0.28, map_rect.position.y + map_rect.size.y * 0.91),
 		Vector2(map_rect.position.x, map_rect.position.y + map_rect.size.y * 0.72)
-	]), Color(0.12, 0.21, 0.15, 1.0))
-
-	for tree_position in [
-		Vector2(0.09, 0.31), Vector2(0.28, 0.24), Vector2(0.53, 0.18),
-		Vector2(0.78, 0.25), Vector2(0.91, 0.49), Vector2(0.72, 0.77),
-		Vector2(0.47, 0.85), Vector2(0.19, 0.79), Vector2(0.55, 0.57)
-	]:
-		var point = map_rect.position + map_rect.size * tree_position
-		draw_rect(Rect2(point.x - 12, point.y - 12, 24, 24), Color(0.19, 0.31, 0.18, 1.0))
-		draw_rect(Rect2(point.x - 6, point.y - 6, 12, 12), Color(0.29, 0.42, 0.22, 1.0))
+	]), Color(0.12, 0.21, 0.15, 0.58))
 
 	var route = PackedVector2Array([
 		Vector2(size.x * 0.18, size.y * 0.68),
@@ -48,8 +49,8 @@ func _draw():
 		Vector2(size.x * 0.61, size.y * 0.39),
 		Vector2(size.x * 0.69, size.y * 0.27)
 	])
-	draw_polyline(route, Color(0.055, 0.085, 0.075, 1.0), 16.0, true)
-	draw_polyline(route, Color(0.68, 0.62, 0.34, 1.0), 5.0, true)
+	draw_polyline(route, Color(0.055, 0.075, 0.05, 0.95), 16.0, false)
+	draw_polyline(route, Color(0.68, 0.62, 0.34, 1.0), 5.0, false)
 
 	draw_rect(map_rect, BORDER_COLOR, false, 3.0)
 
@@ -64,6 +65,15 @@ func _build_interface():
 	subtitle.position = Vector2(36, 61)
 	subtitle.size = Vector2(360, 26)
 	add_child(subtitle)
+
+	var player_portrait = TextureRect.new()
+	player_portrait.texture = PLAYER_PORTRAIT
+	player_portrait.position = Vector2(325, 10)
+	player_portrait.size = Vector2(53, 98)
+	player_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	player_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	player_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(player_portrait)
 
 	var map_title = _make_label("世界地圖", 15, TEXT_COLOR)
 	map_title.position = Vector2(size.x * 0.055, size.y * 0.16)
