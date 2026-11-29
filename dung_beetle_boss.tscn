@@ -17,7 +17,7 @@ position = Vector2(0, -24)
 shape = SubResource("RectangleShape2D_dung_beetle")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, -68)
+position = Vector2(0, -28)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("2_phase_one")
 
