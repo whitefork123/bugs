@@ -12,9 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://cdj8ny70b3a6v" path="res://acid_projectile.tscn" id="8_efxa6"]
 [ext_resource type="Texture2D" uid="uid://hsosxr7dlcsv" path="res://動畫/push aattack_1 (1).png" id="8_xuqvo"]
 [ext_resource type="Texture2D" uid="uid://bdgdbbuojsqy2" path="res://動畫/run_1.png" id="9_qsp4k"]
-[ext_resource type="Texture2D" uid="uid://cl3abbpr504mn" path="res://圖片/background/bg_far.png" id="10_4c57u"]
 [ext_resource type="Texture2D" uid="uid://d27w316q6su6e" path="res://圖片/圖片/small bug attack_1.png" id="10_ycdy4"]
-[ext_resource type="Texture2D" uid="uid://dkwl4jnohln2g" path="res://圖片/background/bg_mid.png" id="11_efxa6"]
 [ext_resource type="Texture2D" uid="uid://lhp3eap6r552" path="res://動畫/small bug attack_1.png" id="11_kq58d"]
 [ext_resource type="Texture2D" uid="uid://k0ctj8e53eh1" path="res://圖片/background/bg_front.png" id="12_dg77c"]
 [ext_resource type="Texture2D" uid="uid://dbo5k17f1w287" path="res://動畫/small bug walk_1.png" id="13_seu75"]
@@ -22,7 +20,9 @@
 [ext_resource type="Texture2D" uid="uid://u66dyclaejk2" path="res://動畫/spring attack_1.png" id="17_htxhm"]
 [ext_resource type="Texture2D" uid="uid://ypch3dqc7dcd" path="res://動畫/spring fly_1.png" id="18_jq2sk"]
 [ext_resource type="Texture2D" uid="uid://ctx1up03rwqrl" path="res://動畫/amt attack_1.png" id="21_4k2k6"]
+[ext_resource type="Texture2D" uid="uid://cldylerdyyhwj" path="res://圖片/background/bg_far_seamless.png" id="21_d13ii"]
 [ext_resource type="Texture2D" uid="uid://g8br3x3gfdx4" path="res://動畫/amt walk_1.png" id="22_0rl1p"]
+[ext_resource type="Texture2D" uid="uid://bbvxnq0a5tdhh" path="res://圖片/background/下載.png" id="22_1u8w0"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(54, 86)
@@ -310,7 +310,7 @@ animations = [{
 size = Vector2(70, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
-size = Vector2(1152, 50)
+size = Vector2(20000, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1bvp3"]
 size = Vector2(31, 55)
@@ -632,9 +632,7 @@ value = 100.0
 position = Vector2(3.0000076, 4.0000005)
 scale = Vector2(1.1592965, 1.175293)
 sprite_frames = SubResource("SpriteFrames_2cqfq")
-animation = &"pushattack"
-frame = 8
-frame_progress = 1.0
+animation = &"run"
 flip_h = true
 
 [node name="AttackArea" type="Area2D" parent="螳螂" unique_id=1270673661]
@@ -650,6 +648,7 @@ shape = SubResource("RectangleShape2D_yf5fn")
 position = Vector2(576, 600)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ground" unique_id=737135961]
+position = Vector2(315, 0)
 shape = SubResource("RectangleShape2D_h2yge")
 
 [node name="boss" type="CharacterBody2D" parent="." unique_id=1223688250]
@@ -705,7 +704,7 @@ libraries/ = SubResource("AnimationLibrary_5vw27")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="蜻蜓" unique_id=1599318051]
 sprite_frames = SubResource("SpriteFrames_57qmd")
 animation = &"attack"
-frame_progress = 0.7716942
+frame_progress = 0.1072021
 
 [node name="ant" type="CharacterBody2D" parent="." unique_id=261162319]
 position = Vector2(587, 540)
@@ -726,21 +725,23 @@ animation = &"walk"
 [node name="farbackground" type="Parallax2D" parent="." unique_id=2108900206]
 z_index = -20
 scroll_scale = Vector2(0.2, 1)
+repeat_size = Vector2(1152, 0)
 
 [node name="far" type="Sprite2D" parent="farbackground" unique_id=2097015902]
 texture_filter = 1
 position = Vector2(581, 534)
-texture = ExtResource("10_4c57u")
+texture = ExtResource("21_d13ii")
 
 [node name="midbackground" type="Parallax2D" parent="." unique_id=1138249305]
 z_index = -10
 scroll_scale = Vector2(0.5, 1)
+repeat_size = Vector2(1152, 0)
 
 [node name="mid" type="Sprite2D" parent="midbackground" unique_id=1931265538]
 texture_filter = 1
 position = Vector2(578.00006, 411)
 rotation = 0.0011557024
-texture = ExtResource("11_efxa6")
+texture = ExtResource("22_1u8w0")
 
 [node name="frontbackground" type="Parallax2D" parent="." unique_id=1938936166]
 z_index = -5
