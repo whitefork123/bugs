@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7xcrofyepuj2"
-path="res://.godot/imported/desert_mid.svg-75f05f63ef22ae25ac6e204cdff0efba.ctex"
+uid="uid://cd6rs2xd7nlmg"
+path="res://.godot/imported/desert_far_background.png-bf437d594de4ee13d384c97948ad3e0e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://desert_mid.svg"
-dest_files=["res://.godot/imported/desert_mid.svg-75f05f63ef22ae25ac6e204cdff0efba.ctex"]
+source_file="res://desert_far_background.png"
+dest_files=["res://.godot/imported/desert_far_background.png-bf437d594de4ee13d384c97948ad3e0e.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

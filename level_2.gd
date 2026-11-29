@@ -1,13 +1,18 @@
 extends Node2D
 
-const CACTUS_SCENE = preload("res://cactus_hazard.tscn")
 const SCORPION_SCENE = preload("res://scorpion.tscn")
 const PYRAMID_PORTAL_SCENE = preload("res://pyramid_portal.tscn")
 const DUNG_BEETLE_SCENE = preload("res://dung_beetle_boss.tscn")
 
-const DESERT_FAR = preload("res://desert_far.svg")
-const DESERT_MID = preload("res://desert_mid.svg")
-const DESERT_FRONT = preload("res://desert_front.svg")
+const DESERT_FAR = preload("res://desert_far_background.png")
+const DESERT_MID = preload("res://desert_mid_background.png")
+const DESERT_FRONT = preload("res://desert_front_background.png")
+const BOSS_ROOM_BACKGROUND = preload("res://boss_room_background.jpg")
+
+@export_group("Desert Background")
+@export var desert_far_position: Vector2 = Vector2(541.4, 478)
+@export var desert_mid_position: Vector2 = Vector2(489.5, 489)
+@export var desert_front_position: Vector2 = Vector2(403, 478)
 
 const PLATFORM_POSITIONS = [
 	Vector2(650, 500),
@@ -23,13 +28,6 @@ const SCORPION_POSITIONS = [
 	Vector2(2300, 575),
 	Vector2(2600, 575)
 ]
-const CACTUS_POSITIONS = [
-	Vector2(950, 575),
-	Vector2(1450, 575),
-	Vector2(2050, 575),
-	Vector2(2500, 575)
-]
-
 var level: Node2D
 var boss_room_entered = false
 
@@ -40,9 +38,20 @@ func _ready():
 
 
 func _configure_desert():
-	(level.get_node("farbackground/far") as Sprite2D).texture = DESERT_FAR
-	(level.get_node("midbackground/mid") as Sprite2D).texture = DESERT_MID
-	(level.get_node("frontbackground/front") as Sprite2D).texture = DESERT_FRONT
+	var far_background = level.get_node("farbackground/far") as Sprite2D
+	far_background.texture = DESERT_FAR
+	far_background.position = desert_far_position
+	var mid_background = level.get_node("midbackground/mid") as Sprite2D
+	mid_background.texture = DESERT_MID
+	mid_background.position = desert_mid_position
+	mid_background.rotation = 0.0
+	var front_background = level.get_node("frontbackground/front") as Sprite2D
+	front_background.texture = DESERT_FRONT
+	front_background.position = desert_front_position
+	front_background.scale = Vector2.ONE
+	front_background.rotation = 0.0
+	var front_parallax = level.get_node("frontbackground") as Parallax2D
+	front_parallax.repeat_size = Vector2(DESERT_FRONT.get_width(), 0)
 
 	for platform_index in range(PLATFORM_POSITIONS.size()):
 		var platform = level.get_node("RaisedPlatform%d" % (platform_index + 1)) as StaticBody2D
@@ -64,11 +73,6 @@ func _configure_desert():
 		var scorpion = SCORPION_SCENE.instantiate() as CharacterBody2D
 		scorpion.position = position
 		level.add_child(scorpion)
-
-	for position in CACTUS_POSITIONS:
-		var cactus = CACTUS_SCENE.instantiate() as StaticBody2D
-		cactus.position = position
-		level.add_child(cactus)
 
 	var portal = PYRAMID_PORTAL_SCENE.instantiate() as Area2D
 	portal.name = "PyramidPortal"
@@ -106,41 +110,17 @@ func _activate_boss_room(player):
 
 
 func _create_boss_room():
-	var pyramid = Polygon2D.new()
-	pyramid.name = "BossRoomPyramid"
-	pyramid.z_index = -4
-	pyramid.position = Vector2(3800, 575)
-	pyramid.polygon = PackedVector2Array([
-		Vector2(-550, 0),
-		Vector2(0, -500),
-		Vector2(550, 0)
-	])
-	pyramid.color = Color(0.61, 0.36, 0.17, 1.0)
-	level.add_child(pyramid)
-
-	var inner_pyramid = Polygon2D.new()
-	inner_pyramid.name = "BossRoomInnerPyramid"
-	inner_pyramid.z_index = -3
-	inner_pyramid.position = Vector2(3800, 575)
-	inner_pyramid.polygon = PackedVector2Array([
-		Vector2(-410, 0),
-		Vector2(0, -370),
-		Vector2(410, 0)
-	])
-	inner_pyramid.color = Color(0.78, 0.5, 0.23, 1.0)
-	level.add_child(inner_pyramid)
-
-	var doorway = Polygon2D.new()
-	doorway.name = "BossRoomDoorway"
-	doorway.z_index = -2
-	doorway.polygon = PackedVector2Array([
-		Vector2(3740, 575),
-		Vector2(3740, 445),
-		Vector2(3860, 445),
-		Vector2(3860, 575)
-	])
-	doorway.color = Color(0.2, 0.14, 0.16, 1.0)
-	level.add_child(doorway)
+	var background = Sprite2D.new()
+	background.name = "BossRoomBackground"
+	background.texture = BOSS_ROOM_BACKGROUND
+	background.position = Vector2(3800, 530)
+	background.z_index = -4
+	var fit_scale = maxf(
+		1152.0 / BOSS_ROOM_BACKGROUND.get_width(),
+		648.0 / BOSS_ROOM_BACKGROUND.get_height()
+	)
+	background.scale = Vector2.ONE * fit_scale
+	level.add_child(background)
 
 	_add_arena_wall(3300)
 	_add_arena_wall(4300)
