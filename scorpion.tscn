@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scorpion.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://scorpion.svg" id="2_texture"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_scorpion"]
+size = Vector2(56, 34)
+
+[node name="Scorpion" type="CharacterBody2D"]
+collision_layer = 7
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -17)
+shape = SubResource("RectangleShape2D_scorpion")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -43)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("2_texture")

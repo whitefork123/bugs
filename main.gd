@@ -4,15 +4,21 @@ extends Node2D
 @onready var enemy = $boss
 @onready var dragonfly = $蜻蜓
 
+@export var level_title = "第 1 關：蟲林前哨"
+@export var level_variant = "forest"
+
 
 func _ready():
 	print("Main 啟動")
 	print("小怪：", enemy)
 	print("蜻蜓：", dragonfly)
 
-	enemy.enemy_died.connect(_on_enemy_died)
+	if level_variant == "forest":
+		enemy.enemy_died.connect(_on_enemy_died)
+	else:
+		enemy.hide()
+		enemy.set_physics_process(false)
 
-	# 遊戲開始時先隱藏蜻蜓，並停止牠的物理運算
 	dragonfly.hide()
 	dragonfly.set_physics_process(false)
 
