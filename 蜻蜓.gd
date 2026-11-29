@@ -1,6 +1,8 @@
 
 extends CharacterBody2D
 
+signal boss_defeated
+
 @export var acid_projectile_scene: PackedScene
 
 const FLY_SPEED = 150.0
@@ -385,6 +387,7 @@ func take_damage(damage):
 
 func die():
 	print("蜻蜓 Boss 被擊敗！")
+	boss_defeated.emit()
 	queue_free()
 
 func choose_hover_position():

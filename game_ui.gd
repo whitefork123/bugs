@@ -6,6 +6,7 @@ const TEXT_COLOR = Color(0.91, 0.96, 0.78, 1.0)
 const MUTED_TEXT_COLOR = Color(0.65, 0.75, 0.61, 1.0)
 const GREEN_COLOR = Color(0.62, 0.88, 0.28, 1.0)
 const RED_COLOR = Color(0.91, 0.31, 0.28, 1.0)
+const LEVEL_SELECT_SCENE = "res://level_select.tscn"
 
 var player: Node
 var player_health_bar: ProgressBar
@@ -19,6 +20,10 @@ var level_progress_bar: ProgressBar
 var defeated_boss_count = 0
 var pause_overlay: ColorRect
 var pause_button: Button
+var victory_overlay: ColorRect
+var death_overlay: ColorRect
+var level_complete = false
+var level_failed = false
 
 
 func _ready():
@@ -29,6 +34,8 @@ func _ready():
 	_build_player_hud()
 	_build_boss_hud()
 	_build_pause_menu()
+	_build_victory_screen()
+	_build_death_screen()
 	_connect_level_progress()
 
 
@@ -38,7 +45,7 @@ func _process(_delta):
 
 
 func _unhandled_input(event):
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+	if not level_complete and not level_failed and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 
@@ -114,13 +121,16 @@ func _build_boss_hud():
 
 
 func _connect_level_progress():
+	if player != null and player.has_signal("death_animation_finished"):
+		player.connect("death_animation_finished", _show_death_screen)
+
 	var first_boss = get_parent().get_node_or_null("boss")
 	if first_boss != null and first_boss.has_signal("enemy_died"):
 		first_boss.connect("enemy_died", _on_boss_defeated)
 
 	var dragonfly = get_parent().get_node_or_null("蜻蜓")
-	if dragonfly != null:
-		dragonfly.tree_exited.connect(_on_boss_defeated)
+	if dragonfly != null and dragonfly.has_signal("boss_defeated"):
+		dragonfly.connect("boss_defeated", _on_boss_defeated)
 
 
 func _build_pause_menu():
@@ -244,11 +254,131 @@ func _on_boss_defeated():
 
 	if defeated_boss_count >= 2:
 		level_progress_label.text = "關卡完成！"
+		_show_victory_screen()
 	else:
 		level_progress_label.text = "首領進度  %d / 2" % defeated_boss_count
 
 
+func _build_victory_screen():
+	victory_overlay = ColorRect.new()
+	victory_overlay.name = "VictoryOverlay"
+	victory_overlay.color = Color(0.015, 0.025, 0.035, 0.84)
+	victory_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	victory_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	victory_overlay.visible = false
+	victory_overlay.z_index = 10
+	add_child(victory_overlay)
+
+	var panel = _make_panel("VictoryPanel", Vector2(440, 290))
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -220
+	panel.offset_top = -145
+	panel.offset_right = 220
+	panel.offset_bottom = 145
+	panel.reparent(victory_overlay, false)
+
+	var layout = VBoxContainer.new()
+	layout.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_theme_constant_override("separation", 14)
+	panel.add_child(layout)
+
+	var title = _make_label("關卡完成！", 28, GREEN_COLOR)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(title)
+
+	var result = _make_label("首領已全數擊敗", 16, TEXT_COLOR)
+	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(result)
+
+	var replay_button = Button.new()
+	replay_button.text = "再玩一次"
+	_style_button(replay_button)
+	replay_button.pressed.connect(_restart_game)
+	layout.add_child(replay_button)
+
+	var level_select_button = Button.new()
+	level_select_button.text = "返回選關"
+	_style_button(level_select_button)
+	level_select_button.pressed.connect(_return_to_level_select)
+	layout.add_child(level_select_button)
+
+
+func _build_death_screen():
+	death_overlay = ColorRect.new()
+	death_overlay.name = "DeathOverlay"
+	death_overlay.color = Color(0.015, 0.025, 0.035, 0.84)
+	death_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	death_overlay.visible = false
+	death_overlay.z_index = 10
+	add_child(death_overlay)
+
+	var panel = _make_panel("DeathPanel", Vector2(440, 290))
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -220
+	panel.offset_top = -145
+	panel.offset_right = 220
+	panel.offset_bottom = 145
+	panel.reparent(death_overlay, false)
+
+	var layout = VBoxContainer.new()
+	layout.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_theme_constant_override("separation", 14)
+	panel.add_child(layout)
+
+	var title = _make_label("你已陣亡", 28, RED_COLOR)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(title)
+
+	var result = _make_label("再試一次，擊敗首領！", 16, TEXT_COLOR)
+	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(result)
+
+	var replay_button = Button.new()
+	replay_button.text = "重新挑戰"
+	_style_button(replay_button)
+	replay_button.pressed.connect(_restart_game)
+	layout.add_child(replay_button)
+
+	var level_select_button = Button.new()
+	level_select_button.text = "返回選關"
+	_style_button(level_select_button)
+	level_select_button.pressed.connect(_return_to_level_select)
+	layout.add_child(level_select_button)
+
+
+func _show_victory_screen():
+	if level_complete or level_failed:
+		return
+
+	level_complete = true
+	pause_overlay.hide()
+	pause_button.hide()
+	victory_overlay.show()
+	get_tree().paused = true
+
+
+func _show_death_screen():
+	if level_complete or level_failed:
+		return
+
+	level_failed = true
+	pause_overlay.hide()
+	pause_button.hide()
+	death_overlay.show()
+	get_tree().paused = true
+
+
 func _toggle_pause():
+	if level_complete or level_failed:
+		return
+
 	var paused = not get_tree().paused
 	get_tree().paused = paused
 	pause_overlay.visible = paused
@@ -258,6 +388,13 @@ func _toggle_pause():
 func _restart_game():
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+func _return_to_level_select():
+	get_tree().paused = false
+	var error = get_tree().change_scene_to_file(LEVEL_SELECT_SCENE)
+	if error != OK:
+		push_error("無法載入選關畫面：%s（錯誤碼 %d）" % [LEVEL_SELECT_SCENE, error])
 
 
 func _make_panel(panel_name: String, minimum_size: Vector2) -> PanelContainer:

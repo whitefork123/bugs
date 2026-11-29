@@ -3,6 +3,8 @@
 
 extends CharacterBody2D
 
+signal death_animation_finished
+
 # ==============================
 # 基本移動
 # ==============================
@@ -682,9 +684,9 @@ func _on_animation_finished():
 	if anim == null:
 		return
 
-	# 死亡動畫播放完才重新載入場景
+	# 死亡動畫結束後通知 UI
 	if anim.animation == "die":
-		get_tree().reload_current_scene()
+		death_animation_finished.emit()
 		return
 
 	# 攻擊、衝刺攻擊、受傷動畫播放完後解除鎖定
