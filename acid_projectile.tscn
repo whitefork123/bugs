@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cdj8ny70b3a6v"]
 
 [ext_resource type="Script" uid="uid://naxrjf7d252i" path="res://acid_projectile.gd" id="1_br5bf"]
+[ext_resource type="Texture2D" path="res://acid_blob.svg" id="2_blob"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_w48qg"]
 
@@ -9,3 +10,7 @@ script = ExtResource("1_br5bf")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1436384130]
 shape = SubResource("CircleShape2D_w48qg")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_blob")
+scale = Vector2(0.38, 0.38)
