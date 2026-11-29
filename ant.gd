@@ -30,6 +30,10 @@ const ATTACK_DAMAGE = 5
 const ATTACK_COOLDOWN = 1.0
 
 var attack_timer = 0.0
+var attack_finished = true
+
+# 除錯計時器
+var debug_timer = 0.0
 
 @onready var anim = $AnimatedSprite2D
 
@@ -46,6 +50,7 @@ func _ready():
 
 
 func _physics_process(delta):
+
 	# 重力
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
@@ -60,37 +65,55 @@ func _physics_process(delta):
 	if player == null or not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player")
 
-	if player != null:
-		var distance = global_position.distance_to(player.global_position)
-		var home_distance = global_position.distance_to(start_position)
+	# 判斷玩家距離
+	if player != null and is_instance_valid(player):
 
-		# 攻擊狀態判斷
-		if current_state == AntState.ATTACK:
+		var distance = abs(global_position.x - player.global_position.x)
+		var home_distance = abs(global_position.x - start_position.x)
+
+		# 已經進入返回狀態，必須先回到出生位置
+		if current_state == AntState.RETURN:
+
+			if home_distance <= 5.0:
+				current_state = AntState.PATROL
+			else:
+				current_state = AntState.RETURN
+
+		# 攻擊狀態
+		elif current_state == AntState.ATTACK:
+
 			if distance > ATTACK_DISTANCE + 20:
-				if distance <= DETECT_DISTANCE and home_distance < RETURN_DISTANCE:
-					current_state = AntState.CHASE
-				elif home_distance >= RETURN_DISTANCE:
+
+				if home_distance >= RETURN_DISTANCE:
 					current_state = AntState.RETURN
+
+				elif distance <= DETECT_DISTANCE:
+					current_state = AntState.CHASE
+
 				else:
 					current_state = AntState.PATROL
 
+		# 玩家進入攻擊範圍
 		elif distance <= ATTACK_DISTANCE:
 			current_state = AntState.ATTACK
 
-		elif distance <= DETECT_DISTANCE and home_distance < RETURN_DISTANCE:
-			current_state = AntState.CHASE
-
+		# 超過返回距離
 		elif home_distance >= RETURN_DISTANCE:
 			current_state = AntState.RETURN
 
+		# 玩家進入追擊範圍
+		elif distance <= DETECT_DISTANCE:
+			current_state = AntState.CHASE
+
+		# 其他情況繼續巡邏
 		else:
 			current_state = AntState.PATROL
 
-	# 狀態執行
+	# 執行狀態
 	match current_state:
 
 		AntState.PATROL:
-			# 左右巡邏，避免反覆切換方向
+
 			if direction > 0 and global_position.x >= start_position.x + PATROL_RANGE:
 				direction = -1
 			elif direction < 0 and global_position.x <= start_position.x - PATROL_RANGE:
@@ -99,25 +122,33 @@ func _physics_process(delta):
 			velocity.x = direction * SPEED
 
 		AntState.CHASE:
-			var target_direction = sign(player.global_position.x - global_position.x)
 
-			if target_direction != 0:
-				direction = target_direction
+			if player != null and is_instance_valid(player):
+				var target_direction = sign(player.global_position.x - global_position.x)
 
-			velocity.x = direction * CHASE_SPEED
+				if target_direction != 0:
+					direction = target_direction
+
+				velocity.x = direction * CHASE_SPEED
 
 		AntState.ATTACK:
+
 			velocity.x = 0
 
-			if attack_timer <= 0 and player != null:
-				anim.play("attack")
+			if attack_timer <= 0 and attack_finished:
+				if player != null and is_instance_valid(player):
 
-				player.take_damage(ATTACK_DAMAGE)
-				attack_timer = ATTACK_COOLDOWN
+					attack_finished = false
+					anim.play("attack")
 
-				print("螞蟻攻擊玩家！")
+					player.take_damage(ATTACK_DAMAGE)
+
+					attack_timer = ATTACK_COOLDOWN
+
+					print("螞蟻攻擊玩家！")
 
 		AntState.RETURN:
+
 			if abs(global_position.x - start_position.x) < 5:
 				current_state = AntState.PATROL
 				velocity.x = 0
@@ -133,38 +164,54 @@ func _physics_process(delta):
 
 	update_animation()
 
+	# 每 0.2 秒輸出一次移動狀態
+	debug_timer += delta
+
+	if debug_timer >= 0.2:
+		debug_timer = 0.0
+
+		print(
+			"狀態：", current_state,
+			" | 方向：", direction,
+			" | X速度：", velocity.x,
+			" | X位置：", global_position.x
+		)
+
 
 func update_animation():
-	if direction != 0:
-		anim.flip_h = direction < 0
 
-	# 攻擊動畫
+	# 角色方向
+	anim.flip_h = direction < 0
+
+	# 攻擊時不切換動畫
 	if current_state == AntState.ATTACK:
 		velocity.x = 0
-
-		if anim.animation == "attack" and anim.is_playing():
-			return
-
-		if anim.animation != "idle":
-			anim.play("idle")
-
 		return
 
-	# 走路動畫
+	# 其他動畫
 	if abs(velocity.x) > 1:
+
 		if anim.animation != "walk":
 			anim.play("walk")
+
 	else:
+
 		if anim.animation != "idle":
 			anim.play("idle")
 
 
 func _on_animation_finished():
+
 	if anim.animation == "attack":
-		anim.play("idle")
+
+		attack_finished = true
+
+		if current_state == AntState.ATTACK:
+			anim.play("idle")
 
 
 func take_damage(damage):
+
 	health -= damage
 
 	print("螞蟻受到 ", damage, " 點傷害，目前血量：", health)
@@ -174,5 +221,6 @@ func take_damage(damage):
 
 
 func die():
+
 	print("螞蟻被擊敗！")
 	queue_free()

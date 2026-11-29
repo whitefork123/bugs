@@ -704,8 +704,8 @@ libraries/ = SubResource("AnimationLibrary_5vw27")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="蜻蜓" unique_id=1599318051]
 sprite_frames = SubResource("SpriteFrames_57qmd")
-animation = &"attack"
-frame_progress = 0.7716942
+animation = &"fly"
+frame_progress = 0.5314432
 
 [node name="ant" type="CharacterBody2D" parent="." unique_id=261162319]
 position = Vector2(587, 540)
