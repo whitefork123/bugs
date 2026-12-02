@@ -416,7 +416,10 @@ func die():
 
 func choose_hover_position():
 	var index = randi_range(0, HOVER_POSITIONS.size() - 1)
+	var viewport_size = get_viewport_rect().size
 
 	current_hover_target = player.global_position + HOVER_POSITIONS[index]
+	current_hover_target.x = clampf(current_hover_target.x, 75.0, viewport_size.x - 75.0)
+	current_hover_target.y = clampf(current_hover_target.y, 100.0, viewport_size.y - 100.0)
 
 	print("蜻蜓選擇飛行位置：", index)
