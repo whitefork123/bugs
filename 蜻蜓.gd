@@ -1,6 +1,8 @@
 
 extends CharacterBody2D
 
+const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
+
 signal boss_defeated
 
 @export var acid_projectile_scene: PackedScene
@@ -377,6 +379,7 @@ func dive_attack():
 
 func take_damage(damage):
 	health -= damage
+	CHARACTER_HURT_AUDIO.play_at(self)
 	health_bar.value = health
 
 	print("蜻蜓 Boss 受到 ", damage, " 傷害，目前血量：", health)
@@ -386,6 +389,7 @@ func take_damage(damage):
 
 
 func die():
+	CHARACTER_HURT_AUDIO.play_boss_death_at(self)
 	print("蜻蜓 Boss 被擊敗！")
 	boss_defeated.emit()
 	queue_free()

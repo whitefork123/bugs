@@ -4,6 +4,7 @@ extends Node2D
 @onready var enemy = $boss
 @onready var dragonfly = $蜻蜓
 @onready var player = $螳螂
+@onready var player_animation: AnimatedSprite2D = $螳螂/AnimatedSprite2D
 @onready var boss_room_background = $BossRoomBackground
 @onready var ground = $ground
 
@@ -18,13 +19,16 @@ var camera_ready = false
 var intro_layer: CanvasLayer
 var intro_texture_rect: TextureRect
 var intro_timer: Timer
+var intro_audio_player: AudioStreamPlayer
+var footstep_audio_player: AudioStreamPlayer2D
+var footstep_timer = 0.0
+var footstep_audio_loops = false
 var intro_frame_index = 1
-const INTRO_FRAME_COUNT = 146
-const PRE_BOSS_MUSIC: AudioStreamMP3 = preload("res://leberch-kalimba-587280.mp3")
-const BOSS_BATTLE_MUSIC: AudioStreamMP3 = preload("res://india_happy-war-drums-494866.mp3")
-
-var level_one_music: AudioStreamPlayer
-var boss_battle_music: AudioStreamPlayer
+const INTRO_FRAME_COUNT = 150
+const DRAGONFLY_INTRO_AUDIO: AudioStream = preload("res://dragonfly_intro.ogg")
+const GRASS_FOOTSTEP_AUDIO: AudioStream = preload("res://joentnt-walk-on-grass-1-291984.mp3")
+const DIRT_FOOTSTEP_AUDIO: AudioStreamWAV = preload("res://soumages-walking-on-dirt-363354_loop.wav")
+const FOOTSTEP_INTERVAL = 0.45
 
 
 func _ready():
@@ -53,47 +57,25 @@ func _ready():
 
 	if level_variant == "forest":
 		enemy.enemy_died.connect(_on_enemy_died)
-		dragonfly.boss_defeated.connect(_on_dragonfly_boss_defeated)
-		_start_level_one_music()
 	else:
 		enemy.hide()
 		enemy.set_physics_process(false)
+
+	footstep_audio_player = AudioStreamPlayer2D.new()
+	footstep_audio_player.name = "Footsteps"
+	player.add_child(footstep_audio_player)
+	_set_footstep_surface(level_variant != "forest")
 
 	dragonfly.hide()
 	dragonfly.set_physics_process(false)
 	_update_boss_room_background()
 
 
-func _start_level_one_music():
-	var music_stream = PRE_BOSS_MUSIC.duplicate() as AudioStreamMP3
-	music_stream.loop = true
-
-	level_one_music = AudioStreamPlayer.new()
-	level_one_music.name = "LevelOneMusic"
-	level_one_music.stream = music_stream
-	add_child(level_one_music)
-	level_one_music.play()
-
-
-func _start_boss_battle_music():
-	var music_stream = BOSS_BATTLE_MUSIC.duplicate() as AudioStreamMP3
-	music_stream.loop = true
-
-	boss_battle_music = AudioStreamPlayer.new()
-	boss_battle_music.name = "BossBattleMusic"
-	boss_battle_music.stream = music_stream
-	add_child(boss_battle_music)
-	boss_battle_music.play()
-
-
-func _on_dragonfly_boss_defeated():
-	if boss_battle_music != null:
-		boss_battle_music.stop()
-
-
 func _process(delta):
 	if intro_texture_rect != null and is_instance_valid(intro_texture_rect):
 		return
+
+	_update_footsteps(delta)
 
 	if not camera_ready or main_camera == null:
 		return
@@ -118,6 +100,45 @@ func _process(delta):
 		)
 
 	_update_boss_room_background()
+
+
+func _update_footsteps(delta: float):
+	if footstep_audio_player == null:
+		return
+
+	if (
+		player_animation.animation != "run"
+		or not player.is_on_floor()
+		or absf(player.velocity.x) <= 1.0
+	):
+		footstep_timer = 0.0
+		if footstep_audio_loops:
+			footstep_audio_player.stop()
+		return
+
+	if footstep_audio_loops:
+		if not footstep_audio_player.playing:
+			footstep_audio_player.play()
+		return
+
+	footstep_timer -= delta
+	if footstep_timer <= 0.0 and not footstep_audio_player.playing:
+		footstep_audio_player.play()
+		footstep_timer = FOOTSTEP_INTERVAL
+
+
+func _set_footstep_surface(use_dirt: bool):
+	footstep_audio_player.stop()
+	footstep_timer = 0.0
+	if use_dirt:
+		var dirt_stream = DIRT_FOOTSTEP_AUDIO.duplicate() as AudioStreamWAV
+		dirt_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		dirt_stream.loop_end = roundi(dirt_stream.get_length() * dirt_stream.mix_rate)
+		footstep_audio_player.stream = dirt_stream
+		footstep_audio_loops = true
+	else:
+		footstep_audio_player.stream = GRASS_FOOTSTEP_AUDIO
+		footstep_audio_loops = false
 
 
 func lock_camera_at(position: Vector2):
@@ -145,9 +166,9 @@ func _update_boss_room_background():
 func _on_enemy_died():
 	print("收到小怪死亡訊號！")
 
-	if level_one_music != null:
-		level_one_music.stop()
-
+	if footstep_audio_player != null:
+		footstep_audio_player.stop()
+	footstep_timer = 0.0
 	player.set_physics_process(false)
 	player.set_process(false)
 
@@ -174,6 +195,11 @@ func _on_enemy_died():
 
 	intro_frame_index = 1
 	_show_intro_frame()
+	intro_audio_player = AudioStreamPlayer.new()
+	intro_audio_player.stream = DRAGONFLY_INTRO_AUDIO
+	intro_audio_player.finished.connect(intro_audio_player.queue_free)
+	add_child(intro_audio_player)
+	intro_audio_player.play()
 	intro_timer.start()
 
 
@@ -201,6 +227,7 @@ func _finish_dragonfly_intro():
 	intro_texture_rect = null
 
 	in_boss_room = true
+	_set_footstep_surface(true)
 	for background_name in ["farbackground", "midbackground", "frontbackground"]:
 		var background = get_node_or_null(background_name)
 		if background != null:
@@ -231,7 +258,6 @@ func _finish_dragonfly_intro():
 	player.set_process(true)
 	dragonfly.show()
 	dragonfly.set_physics_process(true)
-	_start_boss_battle_music()
 	print("蜻蜓進場完成，開始戰鬥！")
 
 

@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
+
 signal enemy_died
 const SPEED = 80.0
 const ATTACK_DISTANCE = 70.0
@@ -123,6 +125,7 @@ func perfect_blocked():
 
 func take_damage(damage):
 	health -= damage
+	CHARACTER_HURT_AUDIO.play_at(self)
 
 	health_bar.value = health
 
@@ -133,6 +136,7 @@ func take_damage(damage):
 
 
 func die():
+	CHARACTER_HURT_AUDIO.play_boss_death_at(self)
 	print("Boss 被擊敗！")
 	enemy_died.emit()
 	queue_free()

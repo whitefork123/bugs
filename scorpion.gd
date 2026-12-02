@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
+
 const GRAVITY = 1200.0
 const PATROL_RANGE = 90.0
 const DETECT_DISTANCE = 280.0
@@ -129,5 +131,6 @@ func _update_action_animation(_delta):
 
 func take_damage(damage):
 	health -= damage
+	CHARACTER_HURT_AUDIO.play_at(self)
 	if health <= 0:
 		queue_free()
