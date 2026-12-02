@@ -20,6 +20,11 @@ var intro_texture_rect: TextureRect
 var intro_timer: Timer
 var intro_frame_index = 1
 const INTRO_FRAME_COUNT = 146
+const PRE_BOSS_MUSIC: AudioStreamMP3 = preload("res://leberch-kalimba-587280.mp3")
+const BOSS_BATTLE_MUSIC: AudioStreamMP3 = preload("res://india_happy-war-drums-494866.mp3")
+
+var level_one_music: AudioStreamPlayer
+var boss_battle_music: AudioStreamPlayer
 
 
 func _ready():
@@ -48,6 +53,8 @@ func _ready():
 
 	if level_variant == "forest":
 		enemy.enemy_died.connect(_on_enemy_died)
+		dragonfly.boss_defeated.connect(_on_dragonfly_boss_defeated)
+		_start_level_one_music()
 	else:
 		enemy.hide()
 		enemy.set_physics_process(false)
@@ -55,6 +62,33 @@ func _ready():
 	dragonfly.hide()
 	dragonfly.set_physics_process(false)
 	_update_boss_room_background()
+
+
+func _start_level_one_music():
+	var music_stream = PRE_BOSS_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	level_one_music = AudioStreamPlayer.new()
+	level_one_music.name = "LevelOneMusic"
+	level_one_music.stream = music_stream
+	add_child(level_one_music)
+	level_one_music.play()
+
+
+func _start_boss_battle_music():
+	var music_stream = BOSS_BATTLE_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	boss_battle_music = AudioStreamPlayer.new()
+	boss_battle_music.name = "BossBattleMusic"
+	boss_battle_music.stream = music_stream
+	add_child(boss_battle_music)
+	boss_battle_music.play()
+
+
+func _on_dragonfly_boss_defeated():
+	if boss_battle_music != null:
+		boss_battle_music.stop()
 
 
 func _process(delta):
@@ -110,6 +144,9 @@ func _update_boss_room_background():
 
 func _on_enemy_died():
 	print("收到小怪死亡訊號！")
+
+	if level_one_music != null:
+		level_one_music.stop()
 
 	player.set_physics_process(false)
 	player.set_process(false)
@@ -194,6 +231,7 @@ func _finish_dragonfly_intro():
 	player.set_process(true)
 	dragonfly.show()
 	dragonfly.set_physics_process(true)
+	_start_boss_battle_music()
 	print("蜻蜓進場完成，開始戰鬥！")
 
 
