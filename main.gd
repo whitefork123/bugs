@@ -18,8 +18,10 @@ var camera_ready = false
 var intro_layer: CanvasLayer
 var intro_texture_rect: TextureRect
 var intro_timer: Timer
+var intro_audio_player: AudioStreamPlayer
 var intro_frame_index = 1
-const INTRO_FRAME_COUNT = 146
+const INTRO_FRAME_COUNT = 150
+const DRAGONFLY_INTRO_AUDIO: AudioStream = preload("res://dragonfly_intro.ogg")
 
 
 func _ready():
@@ -137,6 +139,11 @@ func _on_enemy_died():
 
 	intro_frame_index = 1
 	_show_intro_frame()
+	intro_audio_player = AudioStreamPlayer.new()
+	intro_audio_player.stream = DRAGONFLY_INTRO_AUDIO
+	intro_audio_player.finished.connect(intro_audio_player.queue_free)
+	add_child(intro_audio_player)
+	intro_audio_player.play()
 	intro_timer.start()
 
 

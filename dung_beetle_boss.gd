@@ -612,14 +612,10 @@ func _update_action_animation(_delta):
 		var phase_two_sequence = _get_phase_two_sequence(current_action)
 		var frame_count = _get_phase_two_frame_count(current_action)
 		animation_frame = int(animation_time / 0.10) % frame_count
-		var phase_two_frame_width = phase_two_sequence.get_width() / float(frame_count)
 		var phase_two_region = AtlasTexture.new()
 		phase_two_region.atlas = phase_two_sequence
-		phase_two_region.region = Rect2(
-			animation_frame * phase_two_frame_width,
-			0.0,
-			phase_two_frame_width,
-			phase_two_sequence.get_height()
+		phase_two_region.region = _get_frame_region(
+			phase_two_sequence, animation_frame, frame_count
 		)
 		sprite.texture = phase_two_region
 		sprite.scale = Vector2(1.2, 1.2)
@@ -639,17 +635,18 @@ func _update_action_animation(_delta):
 			sequence = idle_sequence
 
 	animation_frame = int(animation_time / 0.10) % BEETLE_FRAME_COUNT
-	var frame_width = sequence.get_width() / float(BEETLE_FRAME_COUNT)
 	var region = AtlasTexture.new()
 	region.atlas = sequence
-	region.region = Rect2(
-		animation_frame * frame_width,
-		0.0,
-		frame_width,
-		sequence.get_height()
-	)
+	region.region = _get_frame_region(sequence, animation_frame, BEETLE_FRAME_COUNT)
 	sprite.texture = region
 	sprite.scale = Vector2(0.8, 0.8)
+
+
+func _get_frame_region(sequence: Texture2D, frame_index: int, frame_count: int) -> Rect2:
+	var texture_width = sequence.get_width()
+	var frame_start = floori(float(texture_width * frame_index) / frame_count)
+	var frame_end = floori(float(texture_width * (frame_index + 1)) / frame_count)
+	return Rect2(frame_start, 0.0, frame_end - frame_start, sequence.get_height())
 
 
 func _get_phase_two_sequence(action_name: String) -> Texture2D:
