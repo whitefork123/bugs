@@ -12,18 +12,20 @@ const PHASE_ONE_SPEED_INCREMENT = 35.0
 const PHASE_ONE_STUN_DURATION = 2.0
 const PHASE_ONE_DAMAGE = 24
 const PHASE_TWO_DAMAGE = 10
-const PHASE_TWO_WARNING_DURATION = 0.62
-const PHASE_TWO_REST_DURATION = 0.8
+const PHASE_TWO_WARNING_DURATION = 0.52
+const PHASE_TWO_REST_DURATION = 0.6
 const PHASE_TWO_PROJECTILE_SPEED = 330.0
 const PHASE_TWO_INTRO_DURATION = 0.95
-const PHASE_TWO_FRAME_DURATION = 0.1
+const PHASE_TWO_FRAME_DURATION = 0.085
 const PHASE_TWO_LEAP_SPEED = -640.0
-const PHASE_TWO_LEAP_HORIZONTAL_SPEED = 270.0
+const PHASE_TWO_LEAP_HORIZONTAL_SPEED = 330.0
 const PHASE_TWO_LEAP_DAMAGE = 22
 const PHASE_TWO_GROUND_SLAM_DAMAGE = 22
-const PHASE_TWO_SPIN_DURATION = 0.8
+const PHASE_TWO_SPIN_DURATION = 0.68
 const PHASE_TWO_SPIN_DAMAGE = 18
 const PHASE_TWO_BLAST_DAMAGE = 26
+const PHASE_TWO_CHARGE_SPEED = 520.0
+const PHASE_TWO_CHARGE_DAMAGE = 24
 const ARENA_LEFT_INNER = 3320.0
 const ARENA_RIGHT_INNER = 4280.0
 const DUNG_BALL_PROJECTILE_SCENE = preload("res://dung_ball_projectile.tscn")
@@ -44,6 +46,8 @@ var phase_two_intro_timer = 0.0
 var phase_two_attack_index = 0
 var phase_two_move_direction = 1.0
 var phase_two_stone_origins: Array[Vector2] = []
+var phase_two_dung_rain_targets: Array[Vector2] = []
+var phase_two_charge_end_x = 0.0
 var phase_two_facing_left = false
 var phase_two_special = ""
 var phase_two_special_timer = 0.0
@@ -128,6 +132,9 @@ func _process_push_movement(delta):
 		sprite.rotation = sin(animation_time * 16.0) * 0.12
 		_set_action("dizzy")
 		stun_indicator.visible = true
+		stun_indicator.scale = Vector2.ONE * (
+			1.0 + sin(phase_one_stun_timer * 14.0) * 0.08
+		)
 		_update_action_animation(delta)
 		move_and_slide()
 		if phase_one_stun_timer <= 0.0:
@@ -136,6 +143,7 @@ func _process_push_movement(delta):
 			hit_player_this_run = false
 			sprite.rotation = 0.0
 			stun_indicator.hide()
+			stun_indicator.scale = Vector2.ONE
 			_set_action("push")
 		return
 
@@ -185,13 +193,13 @@ func _process_phase_two(delta):
 		return
 
 	phase_two_rest_timer -= delta
-	_set_phase_two_movement(115.0)
+	_set_phase_two_movement(145.0)
 	_set_action("walk")
 	_update_action_animation(delta)
 	if phase_two_rest_timer > 0.0:
 		return
 
-	match phase_two_attack_index % 7:
+	match phase_two_attack_index % 9:
 		0:
 			_start_phase_two_special("throw")
 		1:
@@ -199,12 +207,16 @@ func _process_phase_two(delta):
 		2:
 			_start_phase_two_special("leap")
 		3:
-			_start_phase_two_special("spin")
+			_start_phase_two_special("charge")
 		4:
-			_start_phase_two_special("ground_slam")
+			_start_phase_two_special("spin")
 		5:
-			_start_phase_two_special("ball_slam")
+			_start_phase_two_special("ground_slam")
 		6:
+			_start_phase_two_special("dung_rain")
+		7:
+			_start_phase_two_special("ball_slam")
+		8:
 			_start_phase_two_special("blast")
 	phase_two_attack_index += 1
 
@@ -235,6 +247,7 @@ func _start_phase_two_special(special_name: String):
 	phase_two_leap_left_ground = false
 	phase_two_facing_left = player.global_position.x < global_position.x
 	phase_two_stone_origins.clear()
+	phase_two_dung_rain_targets.clear()
 
 	match special_name:
 		"leap":
@@ -259,6 +272,27 @@ func _start_phase_two_special(special_name: String):
 			)
 		"throw":
 			phase_two_special_target = player.global_position
+		"charge":
+			var charge_direction = signf(player.global_position.x - global_position.x)
+			if charge_direction == 0.0:
+				charge_direction = phase_two_move_direction
+			phase_two_facing_left = charge_direction < 0.0
+			phase_two_charge_end_x = clampf(
+				player.global_position.x + charge_direction * 170.0,
+				ARENA_LEFT_INNER + 70.0,
+				ARENA_RIGHT_INNER - 70.0
+			)
+			phase_two_special_target = player.global_position
+		"dung_rain":
+			var center_x = clampf(
+				player.global_position.x,
+				ARENA_LEFT_INNER + 150.0,
+				ARENA_RIGHT_INNER - 150.0
+			)
+			phase_two_dung_rain_targets.append(Vector2(center_x - 150.0, 555.0))
+			phase_two_dung_rain_targets.append(Vector2(center_x, 555.0))
+			phase_two_dung_rain_targets.append(Vector2(center_x + 150.0, 555.0))
+			phase_two_special_target = Vector2(center_x, 555.0)
 		_:
 			phase_two_special_target = global_position
 
@@ -267,6 +301,9 @@ func _start_phase_two_special(special_name: String):
 		phase_two_stone_origins = _get_phase_two_stone_origins()
 		for origin in phase_two_stone_origins:
 			warning_markers.append(_create_warning_marker(origin, 34.0, -24.0))
+	elif special_name == "dung_rain":
+		for target in phase_two_dung_rain_targets:
+			warning_markers.append(_create_warning_marker(target, 58.0, -26.0))
 	else:
 		var marker_position = phase_two_special_target
 		var marker_radius = 145.0
@@ -277,27 +314,29 @@ func _start_phase_two_special(special_name: String):
 				marker_radius = 120.0
 			"leap", "blast":
 				marker_radius = 155.0
+			"charge":
+				marker_radius = 90.0
 		warning_markers.append(_create_warning_marker(marker_position, marker_radius))
 
 
 func _process_phase_two_special(delta):
 	phase_two_special_timer = maxf(phase_two_special_timer - delta, 0.0)
-	if phase_two_special != "leap":
+	if phase_two_special != "leap" and phase_two_special != "charge":
 		velocity.x = 0.0
 
 	match phase_two_special:
-		"throw_warning", "ball_slam_warning", "leap_warning", "spin_warning", "ground_slam_warning", "blast_warning":
+		"throw_warning", "ball_slam_warning", "leap_warning", "spin_warning", "ground_slam_warning", "blast_warning", "charge_warning", "dung_rain_warning":
 			_update_warning_markers()
 			if phase_two_special_timer <= 0.0:
 				_clear_warning_markers()
 				match phase_two_special:
 					"throw_warning":
 						phase_two_special = "throw"
-						phase_two_special_timer = 0.52
+						phase_two_special_timer = 0.45
 						_set_action("throw")
 					"ball_slam_warning":
 						phase_two_special = "ball_slam"
-						phase_two_special_timer = 0.74
+						phase_two_special_timer = 0.62
 						_set_action("ball_slam")
 					"leap_warning":
 						phase_two_special = "leap"
@@ -317,12 +356,20 @@ func _process_phase_two_special(delta):
 						_set_action("spin")
 					"ground_slam_warning":
 						phase_two_special = "ground_slam"
-						phase_two_special_timer = 0.66
+						phase_two_special_timer = 0.58
 						_set_action("ground_slam")
 					"blast_warning":
 						phase_two_special = "blast"
-						phase_two_special_timer = 0.52
+						phase_two_special_timer = 0.45
 						_set_action("big_blast")
+					"charge_warning":
+						phase_two_special = "charge"
+						phase_two_special_timer = 0.8
+						_set_action("spin")
+					"dung_rain_warning":
+						phase_two_special = "dung_rain"
+						phase_two_special_timer = 0.45
+						_set_action("ground_slam")
 
 		"throw":
 			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
@@ -344,7 +391,7 @@ func _process_phase_two_special(delta):
 				phase_two_leap_left_ground = true
 			elif phase_two_leap_left_ground:
 				phase_two_special = "leap_burst"
-				phase_two_special_timer = 0.52
+				phase_two_special_timer = 0.45
 				velocity.x = 0.0
 				phase_two_attack_fired = false
 				_set_action("jump_burst")
@@ -378,6 +425,26 @@ func _process_phase_two_special(delta):
 			_set_action("big_blast")
 			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
 				_damage_phase_two_area(phase_two_special_target, 155.0, PHASE_TWO_BLAST_DAMAGE)
+				phase_two_attack_fired = true
+			if phase_two_special_timer <= 0.0:
+				_finish_phase_two_special()
+
+		"charge":
+			_set_action("spin")
+			sprite.rotation += signf(velocity.x) * delta * 8.0
+			if not phase_two_attack_fired and absf(player.global_position.x - global_position.x) < 94.0:
+				if absf(player.global_position.y - global_position.y) < 100.0:
+					player.take_damage(PHASE_TWO_CHARGE_DAMAGE)
+					phase_two_attack_fired = true
+			var remaining_distance = phase_two_charge_end_x - global_position.x
+			velocity.x = signf(remaining_distance) * PHASE_TWO_CHARGE_SPEED
+			if absf(remaining_distance) <= PHASE_TWO_CHARGE_SPEED * delta or phase_two_special_timer <= 0.0:
+				_finish_phase_two_special()
+
+		"dung_rain":
+			_set_action("ground_slam")
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
+				_fire_phase_two_dung_rain()
 				phase_two_attack_fired = true
 			if phase_two_special_timer <= 0.0:
 				_finish_phase_two_special()
@@ -545,6 +612,17 @@ func _fire_phase_two_ring():
 		_spawn_phase_two_projectile(origin, Vector2.RIGHT.rotated(angle))
 
 
+func _fire_phase_two_dung_rain():
+	var camera = get_viewport().get_camera_2d()
+	var camera_position = camera.global_position if camera != null else global_position
+	var view_top = camera_position.y - get_viewport_rect().size.y * 0.5
+	for target in phase_two_dung_rain_targets:
+		_spawn_phase_two_projectile(
+			Vector2(target.x, maxf(view_top + 24.0, target.y - 320.0)),
+			Vector2.DOWN
+		)
+
+
 func _fire_phase_two_cross():
 	var camera = get_viewport().get_camera_2d()
 	var camera_position = camera.global_position if camera != null else global_position
@@ -607,11 +685,11 @@ func _spawn_phase_two_projectile(origin: Vector2, direction: Vector2):
 func _create_stun_indicator():
 	stun_indicator = Label.new()
 	stun_indicator.text = "★★★"
-	stun_indicator.position = Vector2(-36, -112)
+	stun_indicator.position = Vector2(-36, -94)
 	stun_indicator.add_theme_color_override("font_color", Color(1.0, 0.84, 0.18, 1.0))
 	stun_indicator.add_theme_color_override("font_outline_color", Color(0.16, 0.08, 0.03, 1.0))
 	stun_indicator.add_theme_constant_override("outline_size", 3)
-	stun_indicator.add_theme_font_size_override("font_size", 22)
+	stun_indicator.add_theme_font_size_override("font_size", 20)
 	stun_indicator.hide()
 	add_child(stun_indicator)
 
