@@ -7,6 +7,9 @@ signal boss_defeated
 
 @export var acid_projectile_scene: PackedScene
 
+const SPIT_SOUND = preload("res://freesound_community-spit-36265.mp3")
+const DIVE_SOUND = preload("res://universfield-blade-piercing-body-352462.mp3")
+
 const FLY_SPEED = 150.0
 const HOVER_MOVE_SPEED = 220.0
 const DIVE_SPEED = 450.0
@@ -54,6 +57,8 @@ var health = 100
 @onready var health_bar = $ProgressBar
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
+var spit_sound_player: AudioStreamPlayer
+var dive_sound_player: AudioStreamPlayer
 var player
 var special_timer = 0.0
 
@@ -86,6 +91,18 @@ func _ready():
 	add_to_group("boss")
 	randomize()
 	player = get_tree().get_first_node_in_group("player")
+
+	spit_sound_player = AudioStreamPlayer.new()
+	spit_sound_player.name = "SpitSound"
+	spit_sound_player.stream = SPIT_SOUND
+	spit_sound_player.pitch_scale = 1.5
+	spit_sound_player.max_polyphony = SPIT_COUNT
+	add_child(spit_sound_player)
+
+	dive_sound_player = AudioStreamPlayer.new()
+	dive_sound_player.name = "DiveSound"
+	dive_sound_player.stream = DIVE_SOUND
+	add_child(dive_sound_player)
 
 	if anim != null:
 		anim.play("idle")
@@ -314,6 +331,8 @@ func shoot_acid():
 	if acid_projectile_scene == null:
 		return
 
+	spit_sound_player.play()
+
 	var projectile = acid_projectile_scene.instantiate()
 
 	var base_direction = global_position.direction_to(player.global_position)
@@ -347,6 +366,7 @@ func shoot_circle_bullet(index: int):
 func start_dive():
 	is_diving = true
 	dive_timer = 1.5
+	dive_sound_player.play()
 
 	print("蜻蜓 Boss 準備俯衝！")
 

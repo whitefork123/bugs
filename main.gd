@@ -71,6 +71,35 @@ func _ready():
 	_update_boss_room_background()
 
 
+<<<<<<< Updated upstream
+=======
+func _start_level_one_music():
+	var music_stream = PRE_BOSS_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	level_one_music = AudioStreamPlayer.new()
+	level_one_music.name = "LevelOneMusic"
+	level_one_music.stream = music_stream
+	add_child(level_one_music)
+	level_one_music.play()
+
+
+func _start_boss_battle_music():
+	var music_stream = BOSS_BATTLE_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	boss_battle_music = AudioStreamPlayer.new()
+	boss_battle_music.name = "BossBattleMusic"
+	boss_battle_music.stream = music_stream
+	add_child(boss_battle_music)
+	boss_battle_music.play()
+
+
+func _on_dragonfly_boss_defeated():
+	if boss_battle_music != null:
+		boss_battle_music.stop()
+
+>>>>>>> Stashed changes
 func _process(delta):
 	if intro_texture_rect != null and is_instance_valid(intro_texture_rect):
 		return
