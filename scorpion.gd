@@ -60,6 +60,7 @@ func _physics_process(delta):
 				direction = signf(horizontal_distance)
 			velocity.x = 0.0
 			if attack_timer <= 0.0:
+				CHARACTER_HURT_AUDIO.play_scorpion_attack_at(self)
 				match attack_style_index % 3:
 					0:
 						_set_action("stab")

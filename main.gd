@@ -71,6 +71,35 @@ func _ready():
 	_update_boss_room_background()
 
 
+<<<<<<< Updated upstream
+=======
+func _start_level_one_music():
+	var music_stream = PRE_BOSS_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	level_one_music = AudioStreamPlayer.new()
+	level_one_music.name = "LevelOneMusic"
+	level_one_music.stream = music_stream
+	add_child(level_one_music)
+	level_one_music.play()
+
+
+func _start_boss_battle_music():
+	var music_stream = BOSS_BATTLE_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	boss_battle_music = AudioStreamPlayer.new()
+	boss_battle_music.name = "BossBattleMusic"
+	boss_battle_music.stream = music_stream
+	add_child(boss_battle_music)
+	boss_battle_music.play()
+
+
+func _on_dragonfly_boss_defeated():
+	if boss_battle_music != null:
+		boss_battle_music.stop()
+
+>>>>>>> Stashed changes
 func _process(delta):
 	if intro_texture_rect != null and is_instance_valid(intro_texture_rect):
 		return
@@ -85,6 +114,7 @@ func _process(delta):
 	if camera_locked:
 		main_camera.global_position = camera_lock_position
 	elif in_boss_room and is_instance_valid(dragonfly):
+		_update_dragonfly_arena_bounds(viewport_size)
 		main_camera.global_position = Vector2(
 			viewport_size.x * 0.50,
 			viewport_size.y * 0.50
@@ -241,6 +271,7 @@ func _finish_dragonfly_intro():
 
 	var viewport_size = get_viewport_rect().size
 	_configure_boss_room_ground(viewport_size)
+	_add_dragonfly_arena_walls(viewport_size)
 	player.global_position = Vector2(
 		viewport_size.x * 0.35,
 		viewport_size.y * (590.0 / 768.0) - 40.0
@@ -249,6 +280,7 @@ func _finish_dragonfly_intro():
 		viewport_size.x * 0.72,
 		viewport_size.y * 0.49
 	)
+	_update_dragonfly_arena_bounds(viewport_size)
 	main_camera.global_position = Vector2(
 		viewport_size.x * 0.50,
 		viewport_size.y * 0.50
@@ -259,6 +291,46 @@ func _finish_dragonfly_intro():
 	dragonfly.show()
 	dragonfly.set_physics_process(true)
 	print("蜻蜓進場完成，開始戰鬥！")
+
+
+func _update_dragonfly_arena_bounds(viewport_size: Vector2):
+	var arena_margin = Vector2(
+		minf(48.0, viewport_size.x * 0.5),
+		minf(48.0, viewport_size.y * 0.5)
+	)
+	player.set_arena_bounds(Rect2(arena_margin, viewport_size - arena_margin * 2.0))
+
+
+func _add_dragonfly_arena_walls(viewport_size: Vector2):
+	var wall_thickness = 48.0
+	_create_dragonfly_arena_wall(
+		"DragonflyArenaLeftWall",
+		Vector2(wall_thickness * 0.5, viewport_size.y * 0.5),
+		Vector2(wall_thickness, viewport_size.y * 4.0)
+	)
+	_create_dragonfly_arena_wall(
+		"DragonflyArenaRightWall",
+		Vector2(viewport_size.x - wall_thickness * 0.5, viewport_size.y * 0.5),
+		Vector2(wall_thickness, viewport_size.y * 4.0)
+	)
+	_create_dragonfly_arena_wall(
+		"DragonflyArenaCeiling",
+		Vector2(viewport_size.x * 0.5, wall_thickness * 0.5),
+		Vector2(viewport_size.x, wall_thickness)
+	)
+
+
+func _create_dragonfly_arena_wall(wall_name: String, wall_position: Vector2, wall_size: Vector2):
+	var wall = StaticBody2D.new()
+	wall.name = wall_name
+	wall.position = wall_position
+
+	var collision = CollisionShape2D.new()
+	var shape = RectangleShape2D.new()
+	shape.size = wall_size
+	collision.shape = shape
+	wall.add_child(collision)
+	add_child(wall)
 
 
 func _configure_boss_room_ground(viewport_size: Vector2):
