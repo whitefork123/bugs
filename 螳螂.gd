@@ -126,6 +126,8 @@ const BOSS_HIT_STUN_DURATION = 2.5
 var knockback_timer = 0.0
 var stun_timer = 0.0
 var stun_indicator: Label
+var arena_bounds_enabled = false
+var arena_bounds = Rect2()
 
 func _ready():
 	add_to_group("player")
@@ -450,8 +452,23 @@ func _physics_process(delta):
 func _move_and_slide_with_landing_sound():
 	var was_on_floor = is_on_floor()
 	move_and_slide()
+	if arena_bounds_enabled:
+		var bounded_position = Vector2(
+			clampf(global_position.x, arena_bounds.position.x, arena_bounds.end.x),
+			clampf(global_position.y, arena_bounds.position.y, arena_bounds.end.y)
+		)
+		if not is_equal_approx(global_position.x, bounded_position.x):
+			velocity.x = 0.0
+		if not is_equal_approx(global_position.y, bounded_position.y):
+			velocity.y = 0.0
+		global_position = bounded_position
 	if not was_on_floor and is_on_floor():
 		landing_audio_player.play()
+
+
+func set_arena_bounds(bounds: Rect2):
+	arena_bounds = bounds
+	arena_bounds_enabled = true
 
 
 # ==================================
