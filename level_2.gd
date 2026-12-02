@@ -8,6 +8,9 @@ const DESERT_FAR = preload("res://desert_far_background.png")
 const DESERT_MID = preload("res://desert_mid_background.png")
 const DESERT_FRONT = preload("res://desert_front_background.png")
 const BOSS_ROOM_BACKGROUND = preload("res://boss_room_background.jpg")
+const PRE_BOSS_DESERT_MUSIC: AudioStreamMP3 = preload("res://krasnoshchok-egypt-egyptian-desert-music-511853.mp3")
+const DUNG_BEETLE_PHASE_ONE_MUSIC: AudioStreamMP3 = preload("res://mondamusic-battle-battle-music-560153.mp3")
+const DUNG_BEETLE_PHASE_TWO_MUSIC: AudioStreamMP3 = preload("res://viacheslavstarostin-epic-epic-music-642023.mp3")
 const BOSS_ROOM_PLATFORM_LAYOUT = [
 	{"center": Vector2(273, 442), "width": 112},
 	{"center": Vector2(435, 512), "width": 118},
@@ -36,11 +39,59 @@ const SCORPION_POSITIONS = [
 ]
 var level: Node2D
 var boss_room_entered = false
+var desert_music: AudioStreamPlayer
+var dung_beetle_phase_one_music: AudioStreamPlayer
+var dung_beetle_phase_two_music: AudioStreamPlayer
+var dung_beetle_phase_two_started = false
 
 
 func _ready():
 	level = $Main
 	_configure_desert()
+	_start_desert_music()
+
+
+func _start_desert_music():
+	var music_stream = PRE_BOSS_DESERT_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	desert_music = AudioStreamPlayer.new()
+	desert_music.name = "DesertLevelMusic"
+	desert_music.stream = music_stream
+	add_child(desert_music)
+	desert_music.play()
+
+
+func _start_dung_beetle_phase_one_music():
+	var music_stream = DUNG_BEETLE_PHASE_ONE_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	dung_beetle_phase_one_music = AudioStreamPlayer.new()
+	dung_beetle_phase_one_music.name = "DungBeetlePhaseOneMusic"
+	dung_beetle_phase_one_music.stream = music_stream
+	add_child(dung_beetle_phase_one_music)
+	dung_beetle_phase_one_music.play()
+
+
+func _start_dung_beetle_phase_two_music():
+	var music_stream = DUNG_BEETLE_PHASE_TWO_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	dung_beetle_phase_two_music = AudioStreamPlayer.new()
+	dung_beetle_phase_two_music.name = "DungBeetlePhaseTwoMusic"
+	dung_beetle_phase_two_music.stream = music_stream
+	add_child(dung_beetle_phase_two_music)
+	dung_beetle_phase_two_music.play()
+
+
+func _on_dung_beetle_phase_defeated():
+	if not dung_beetle_phase_two_started:
+		dung_beetle_phase_two_started = true
+		if dung_beetle_phase_one_music != null:
+			dung_beetle_phase_one_music.stop()
+		_start_dung_beetle_phase_two_music()
+	elif dung_beetle_phase_two_music != null:
+		dung_beetle_phase_two_music.stop()
 
 
 func _configure_desert():
@@ -111,6 +162,8 @@ func _enter_boss_room(player):
 		return
 
 	boss_room_entered = true
+	if desert_music != null:
+		desert_music.stop()
 	Callable(self, "_activate_boss_room").call_deferred(player)
 
 
@@ -136,7 +189,9 @@ func _activate_boss_room(player):
 	var boss = DUNG_BEETLE_SCENE.instantiate() as CharacterBody2D
 	boss.position = Vector2(4050, 575)
 	level.add_child(boss)
+	boss.connect("phase_defeated", Callable(self, "_on_dung_beetle_phase_defeated"))
 	boss.connect("phase_defeated", Callable(level.get_node("UI"), "_on_boss_defeated"))
+	_start_dung_beetle_phase_one_music()
 
 
 func _create_boss_room():

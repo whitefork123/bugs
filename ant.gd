@@ -33,9 +33,11 @@ var health = MAX_HEALTH
 const ATTACK_DISTANCE = 50.0
 const ATTACK_DAMAGE = 5
 const ATTACK_COOLDOWN = 1.0
+const BITE_SOUND = preload("res://squarebun-apple-bite-316785.mp3")
 
 var attack_timer = 0.0
 var attack_finished = true
+var bite_sound_player: AudioStreamPlayer
 
 # 除錯計時器
 var debug_timer = 0.0
@@ -49,6 +51,11 @@ func _ready():
 	player = get_tree().get_first_node_in_group("player")
 
 	print("螞蟻找到的玩家：", player)
+
+	bite_sound_player = AudioStreamPlayer.new()
+	bite_sound_player.name = "BiteSound"
+	bite_sound_player.stream = BITE_SOUND
+	add_child(bite_sound_player)
 
 	anim.animation_finished.connect(_on_animation_finished)
 	anim.play("idle")
@@ -146,6 +153,7 @@ func _physics_process(delta):
 					attack_finished = false
 					anim.play("attack")
 
+					bite_sound_player.play()
 					player.take_damage(ATTACK_DAMAGE)
 
 					attack_timer = ATTACK_COOLDOWN

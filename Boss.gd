@@ -4,9 +4,10 @@ const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
 
 signal enemy_died
 const SPEED = 80.0
-const ATTACK_DISTANCE = 70.0
+const ATTACK_DISTANCE = 40.0
 const ATTACK_DAMAGE = 10
 const ATTACK_COOLDOWN = 1.0
+const BITE_SOUND = preload("res://soumages-crunchy-bite-2-340948.mp3")
 
 const SPECIAL_DISTANCE = 200.0
 const SPECIAL_DAMAGE = 20
@@ -23,6 +24,7 @@ var health = 100
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
 var player
+var bite_sound_player: AudioStreamPlayer
 var attack_timer = 0.0
 var special_timer = 0.0
 var stun_timer = 0.0
@@ -33,6 +35,12 @@ func _ready():
 	player = get_tree().get_first_node_in_group("player")
 	anim.animation_finished.connect(_on_animation_finished)
 	anim.play("idle")
+
+	bite_sound_player = AudioStreamPlayer.new()
+	bite_sound_player.name = "BiteSound"
+	bite_sound_player.stream = BITE_SOUND
+	bite_sound_player.max_polyphony = 2
+	add_child(bite_sound_player)
 
 
 func _physics_process(delta):
@@ -96,6 +104,8 @@ func special_attack():
 func _play_attack_animation():
 	if anim.animation != "attack":
 		anim.play("attack")
+
+	bite_sound_player.play()
 
 
 func _update_animation():

@@ -7,6 +7,8 @@ const MUTED_TEXT_COLOR = Color(0.65, 0.75, 0.61, 1.0)
 const GREEN_COLOR = Color(0.62, 0.88, 0.28, 1.0)
 const RED_COLOR = Color(0.91, 0.31, 0.28, 1.0)
 const LEVEL_SELECT_SCENE = "res://level_select.tscn"
+const FAILURE_SOUND: AudioStreamMP3 = preload("res://mori_sound-fx-loose-cartoon-521523.mp3")
+const VICTORY_FANFARE: AudioStreamMP3 = preload("res://freesound_community-success-fanfare-trumpets-6185.mp3")
 
 var player: Node
 var player_health_bar: ProgressBar
@@ -25,6 +27,8 @@ var victory_overlay: ColorRect
 var death_overlay: ColorRect
 var level_complete = false
 var level_failed = false
+var failure_sound_player: AudioStreamPlayer
+var victory_sound_player: AudioStreamPlayer
 
 
 func _ready():
@@ -382,6 +386,14 @@ func _show_victory_screen():
 	pause_overlay.hide()
 	pause_button.hide()
 	victory_overlay.show()
+
+	victory_sound_player = AudioStreamPlayer.new()
+	victory_sound_player.name = "VictoryFanfare"
+	victory_sound_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	victory_sound_player.stream = VICTORY_FANFARE
+	add_child(victory_sound_player)
+	victory_sound_player.play()
+
 	get_tree().paused = true
 
 
@@ -393,6 +405,14 @@ func _show_death_screen():
 	pause_overlay.hide()
 	pause_button.hide()
 	death_overlay.show()
+
+	failure_sound_player = AudioStreamPlayer.new()
+	failure_sound_player.name = "FailureSound"
+	failure_sound_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	failure_sound_player.stream = FAILURE_SOUND
+	add_child(failure_sound_player)
+	failure_sound_player.play()
+
 	get_tree().paused = true
 
 
