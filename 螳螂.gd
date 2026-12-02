@@ -11,6 +11,11 @@ signal death_animation_finished
 const SPEED = 300.0
 const JUMP_FORCE = -600.0
 const GRAVITY = 1200.0
+const JUMP_AUDIO: AudioStream = preload("res://dragon-studio-cartoon-jump-463196.mp3")
+const LANDING_AUDIO: AudioStream = preload("res://universfield-character-fall-impact-352287_trimmed.wav")
+const DASH_AUDIO: AudioStream = preload("res://studiokolomna-fast-whoosh-118248_trimmed.wav")
+const ATTACK_AUDIO: AudioStream = preload("res://oxidvideos-sword-swing-sfx-407574_trimmed.wav")
+const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
 
 # ==============================
 # 攻擊系統
@@ -107,6 +112,10 @@ var shield_glow: Line2D
 var shield_line: Line2D
 var shield_flash_timer = 0.0
 var shield_flash_phase = false
+var jump_audio_player: AudioStreamPlayer2D
+var landing_audio_player: AudioStreamPlayer2D
+var dash_audio_player: AudioStreamPlayer2D
+var attack_audio_player: AudioStreamPlayer2D
 
 # ==============================
 # 受擊擊退系統
@@ -123,6 +132,26 @@ func _ready():
 
 	print("目前玩家節點：", get_path())
 	print("AttackArea：", attack_area)
+
+	jump_audio_player = AudioStreamPlayer2D.new()
+	jump_audio_player.name = "JumpAudio"
+	jump_audio_player.stream = JUMP_AUDIO
+	add_child(jump_audio_player)
+
+	landing_audio_player = AudioStreamPlayer2D.new()
+	landing_audio_player.name = "LandingAudio"
+	landing_audio_player.stream = LANDING_AUDIO
+	add_child(landing_audio_player)
+
+	dash_audio_player = AudioStreamPlayer2D.new()
+	dash_audio_player.name = "DashAudio"
+	dash_audio_player.stream = DASH_AUDIO
+	add_child(dash_audio_player)
+
+	attack_audio_player = AudioStreamPlayer2D.new()
+	attack_audio_player.name = "AttackAudio"
+	attack_audio_player.stream = ATTACK_AUDIO
+	add_child(attack_audio_player)
 
 	create_directional_shield()
 
@@ -204,7 +233,7 @@ func _physics_process(delta):
 		shift_was_pressed = Input.is_key_pressed(KEY_SHIFT)
 		j_was_pressed = Input.is_key_pressed(KEY_J)
 		h_was_pressed = Input.is_key_pressed(KEY_H)
-		move_and_slide()
+		_move_and_slide_with_landing_sound()
 		update_directional_shield()
 		return
 
@@ -226,6 +255,7 @@ func _physics_process(delta):
 		if not is_dashing and dash_cooldown_timer <= 0 and stamina >= DASH_STAMINA_COST:
 
 			is_dashing = true
+			dash_audio_player.play()
 			play_action_animation("pushattack")
 			dash_timer = DASH_DURATION
 			dash_cooldown_timer = DASH_COOLDOWN
@@ -309,6 +339,7 @@ func _physics_process(delta):
 	# ==============================
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_FORCE
+		jump_audio_player.play()
 
 	# ==============================
 	# Shift 完美格擋
@@ -403,7 +434,7 @@ func _physics_process(delta):
 	# ==============================
 	# 移動
 	# ==============================
-	move_and_slide()
+	_move_and_slide_with_landing_sound()
 
 	# ==============================
 	# 衝刺刺擊
@@ -414,6 +445,13 @@ func _physics_process(delta):
 	# 更新一般移動／格擋動畫
 	update_animation()
 	update_directional_shield()
+
+
+func _move_and_slide_with_landing_sound():
+	var was_on_floor = is_on_floor()
+	move_and_slide()
+	if not was_on_floor and is_on_floor():
+		landing_audio_player.play()
 
 
 # ==================================
@@ -429,6 +467,7 @@ func attack_boss():
 		return
 
 	attack_timer = attack_cooldown
+	attack_audio_player.play()
 	play_directional_attack_animation("attack", attack_direction)
 
 	# 設定四方向攻擊位置
@@ -549,6 +588,8 @@ func take_damage(damage):
 		health -= damage
 		play_action_animation("hit")
 
+	CHARACTER_HURT_AUDIO.play_at(self)
+
 	if health_bar != null:
 		health_bar.value = health
 
@@ -603,6 +644,7 @@ func die():
 	is_dead = true
 	animation_locked = true
 	is_dashing = false
+	CHARACTER_HURT_AUDIO.play_death_at(self)
 
 	print("玩家死亡")
 

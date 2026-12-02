@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
+
 signal phase_defeated
 
 const GRAVITY = 1200.0
@@ -568,6 +570,7 @@ func take_damage(damage):
 		return
 
 	health -= damage
+	CHARACTER_HURT_AUDIO.play_at(self)
 	health_bar.value = maxf(health, 0.0)
 	if health > 0:
 		_set_action("hit")
@@ -594,6 +597,7 @@ func take_damage(damage):
 		_set_action("aura")
 		return
 
+	CHARACTER_HURT_AUDIO.play_boss_death_at(self)
 	phase_defeated.emit()
 	queue_free()
 

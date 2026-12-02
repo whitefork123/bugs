@@ -1,6 +1,8 @@
 
 extends CharacterBody2D
 
+const CHARACTER_HURT_AUDIO = preload("res://character_hurt_audio.gd")
+
 enum AntState {
 	PATROL,
 	CHASE,
@@ -240,6 +242,7 @@ func _on_animation_finished():
 func take_damage(damage):
 
 	health -= damage
+	CHARACTER_HURT_AUDIO.play_at(self)
 
 	print("螞蟻受到 ", damage, " 點傷害，目前血量：", health)
 
