@@ -13,25 +13,22 @@ const PHASE_ONE_MAX_SPEED = 560.0
 const PHASE_ONE_SPEED_INCREMENT = 35.0
 const PHASE_ONE_STUN_DURATION = 2.0
 const PHASE_ONE_DAMAGE = 24
-const PHASE_TWO_DAMAGE = 14
-const PHASE_TWO_WARNING_DURATION = 0.9
-const PHASE_TWO_BARRAGE_DURATION = 5.0
-const PHASE_TWO_REST_DURATION = 3.0
-const PHASE_TWO_SHOT_INTERVAL = 0.8
-const PHASE_TWO_PROJECTILE_SPEED = 390.0
-const PHASE_TWO_INTRO_DURATION = 0.65
-const PHASE_TWO_SPECIAL_WARNING = 0.85
+const PHASE_TWO_DAMAGE = 10
+const PHASE_TWO_WARNING_DURATION = 0.62
+const PHASE_TWO_REST_DURATION = 0.8
+const PHASE_TWO_PROJECTILE_SPEED = 330.0
+const PHASE_TWO_INTRO_DURATION = 0.95
+const PHASE_TWO_FRAME_DURATION = 0.1
 const PHASE_TWO_LEAP_SPEED = -640.0
-const PHASE_TWO_LEAP_HORIZONTAL_SPEED = 230.0
-const PHASE_TWO_LEAP_DAMAGE = 28
-const PHASE_TWO_SPIN_DURATION = 1.35
-const PHASE_TWO_SPIN_DAMAGE = 20
-const PHASE_TWO_BLAST_DAMAGE = 32
+const PHASE_TWO_LEAP_HORIZONTAL_SPEED = 270.0
+const PHASE_TWO_LEAP_DAMAGE = 22
+const PHASE_TWO_GROUND_SLAM_DAMAGE = 22
+const PHASE_TWO_SPIN_DURATION = 0.8
+const PHASE_TWO_SPIN_DAMAGE = 18
+const PHASE_TWO_BLAST_DAMAGE = 26
 const ARENA_LEFT_INNER = 3320.0
 const ARENA_RIGHT_INNER = 4280.0
 const DUNG_BALL_PROJECTILE_SCENE = preload("res://dung_ball_projectile.tscn")
-
-enum BarrageState { REST, WARNING, ACTIVE }
 
 var phase = 1
 var max_health = PHASE_ONE_HEALTH
@@ -42,23 +39,19 @@ var phase_one_speed = PHASE_ONE_START_SPEED
 var phase_one_stunned = false
 var phase_one_stun_timer = 0.0
 var hit_player_this_run = false
-var barrage_state = BarrageState.REST
-var barrage_timer = 0.0
-var barrage_shot_timer = 0.0
-var warning_origins: Array[Vector2] = []
+var phase_two_rest_timer = 0.0
 var warning_markers: Array[Node2D] = []
 var active_projectiles: Array[DungBallProjectile] = []
 var phase_two_intro_timer = 0.0
 var phase_two_attack_index = 0
-var phase_two_wave_index = 0
 var phase_two_move_direction = 1.0
+var phase_two_stone_origins: Array[Vector2] = []
+var phase_two_facing_left = false
 var phase_two_special = ""
 var phase_two_special_timer = 0.0
 var phase_two_special_target = Vector2.ZERO
-var phase_two_special_hit = false
+var phase_two_attack_fired = false
 var phase_two_leap_left_ground = false
-var phase_two_throw_pending = false
-var phase_two_throw_timer = 0.0
 var player
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -76,7 +69,6 @@ var phase_two_ground_slam: Texture2D
 var phase_two_spin: Texture2D
 var phase_two_big_blast: Texture2D
 var phase_two_throw: Texture2D
-var phase_two_aura: Texture2D
 var animation_time = 0.0
 var animation_frame = 0
 var current_action = "idle"
@@ -105,7 +97,6 @@ func _ready():
 	phase_two_spin = load("res://dung_beetle_p2_spin.png")
 	phase_two_big_blast = load("res://dung_beetle_p2_big_blast.png")
 	phase_two_throw = load("res://dung_beetle_p2_throw.png")
-	phase_two_aura = load("res://dung_beetle_p2_aura.png")
 	sprite.texture = idle_sequence
 	_set_action("push")
 	_create_stun_indicator()
@@ -126,7 +117,7 @@ func _physics_process(delta):
 		velocity.y = 0.0
 
 	if phase == 2:
-		_process_phase_two_barrage(delta)
+		_process_phase_two(delta)
 		move_and_slide()
 	else:
 		_process_push_movement(delta)
@@ -182,12 +173,12 @@ func _start_phase_one_stun():
 	_set_action("dizzy")
 
 
-func _process_phase_two_barrage(delta):
+func _process_phase_two(delta):
 	if phase_two_intro_timer > 0.0:
 		phase_two_intro_timer = maxf(phase_two_intro_timer - delta, 0.0)
 		velocity.x = 0.0
 		sprite.rotation = 0.0
-		_set_action("aura")
+		_set_action("guard")
 		_update_action_animation(delta)
 		return
 
@@ -195,58 +186,29 @@ func _process_phase_two_barrage(delta):
 		_process_phase_two_special(delta)
 		return
 
-	if phase_two_throw_pending:
-		phase_two_throw_timer -= delta
-		if phase_two_throw_timer <= 0.0:
-			phase_two_throw_pending = false
-			_fire_phase_two_spread()
-
-	if barrage_state == BarrageState.REST:
-		barrage_timer -= delta
-		_set_phase_two_movement(115.0)
-		_set_action("walk")
-		_update_action_animation(delta)
-		if barrage_timer <= 0.0:
-			match phase_two_attack_index % 4:
-				0:
-					_start_phase_two_warning()
-				1:
-					_start_phase_two_special("leap")
-				2:
-					_start_phase_two_special("spin")
-				3:
-					_start_phase_two_special("blast")
-			phase_two_attack_index += 1
-		return
-
-	if barrage_state == BarrageState.WARNING:
-		_set_phase_two_movement(145.0)
-		barrage_timer -= delta
-		_set_action("aura")
-		_update_warning_markers()
-		_update_action_animation(delta)
-		if barrage_timer <= 0.0:
-			barrage_state = BarrageState.ACTIVE
-			barrage_timer = PHASE_TWO_BARRAGE_DURATION
-			barrage_shot_timer = 0.0
-			phase_two_wave_index = 0
-		return
-
-	_set_phase_two_movement(165.0)
-	barrage_timer -= delta
-	if barrage_timer <= 0.0:
-		barrage_state = BarrageState.REST
-		barrage_timer = PHASE_TWO_REST_DURATION
-		_clear_warning_markers()
-		_set_action("walk")
-		_update_action_animation(delta)
-		return
-
-	barrage_shot_timer -= delta
-	if barrage_shot_timer <= 0.0:
-		_fire_phase_two_wave()
-	_update_warning_markers()
+	phase_two_rest_timer -= delta
+	_set_phase_two_movement(115.0)
+	_set_action("walk")
 	_update_action_animation(delta)
+	if phase_two_rest_timer > 0.0:
+		return
+
+	match phase_two_attack_index % 7:
+		0:
+			_start_phase_two_special("throw")
+		1:
+			_start_phase_two_special("ground_slam")
+		2:
+			_start_phase_two_special("leap")
+		3:
+			_start_phase_two_special("spin")
+		4:
+			_start_phase_two_special("ground_slam")
+		5:
+			_start_phase_two_special("ball_slam")
+		6:
+			_start_phase_two_special("blast")
+	phase_two_attack_index += 1
 
 
 func _set_phase_two_movement(speed: float):
@@ -270,77 +232,155 @@ func _start_phase_two_special(special_name: String):
 	_clear_warning_markers()
 	velocity.x = 0.0
 	phase_two_special = special_name + "_warning"
-	phase_two_special_timer = PHASE_TWO_SPECIAL_WARNING
-	phase_two_special_hit = false
+	phase_two_special_timer = PHASE_TWO_WARNING_DURATION
+	phase_two_attack_fired = false
 	phase_two_leap_left_ground = false
+	phase_two_facing_left = player.global_position.x < global_position.x
+	phase_two_stone_origins.clear()
 
-	if special_name == "spin":
-		phase_two_special_target = global_position + Vector2(0.0, -48.0)
-		_set_action("spin")
+	match special_name:
+		"leap":
+			var flight_time = 2.0 * absf(PHASE_TWO_LEAP_SPEED) / GRAVITY
+			var max_leap_distance = PHASE_TWO_LEAP_HORIZONTAL_SPEED * flight_time
+			phase_two_special_target = Vector2(
+				clampf(
+					player.global_position.x,
+					maxf(ARENA_LEFT_INNER + 70.0, global_position.x - max_leap_distance),
+					minf(ARENA_RIGHT_INNER - 70.0, global_position.x + max_leap_distance)
+				),
+				575.0
+			)
+		"blast":
+			phase_two_special_target = Vector2(
+				clampf(
+					player.global_position.x,
+					ARENA_LEFT_INNER + 70.0,
+					ARENA_RIGHT_INNER - 70.0
+				),
+				575.0
+			)
+		"throw":
+			phase_two_special_target = player.global_position
+		_:
+			phase_two_special_target = global_position
+
+	_set_action("guard")
+	if special_name == "ground_slam":
+		phase_two_stone_origins = _get_phase_two_stone_origins()
+		for origin in phase_two_stone_origins:
+			warning_markers.append(_create_warning_marker(origin, 34.0, -24.0))
 	else:
-		phase_two_special_target = Vector2(
-			clampf(player.global_position.x, ARENA_LEFT_INNER + 70.0, ARENA_RIGHT_INNER - 70.0),
-			575.0
-		)
-		_set_action("aura")
-
-	warning_markers.append(_create_warning_marker(phase_two_special_target))
+		var marker_position = phase_two_special_target
+		var marker_radius = 145.0
+		match special_name:
+			"throw":
+				marker_radius = 60.0
+			"ball_slam":
+				marker_radius = 120.0
+			"leap", "blast":
+				marker_radius = 155.0
+		warning_markers.append(_create_warning_marker(marker_position, marker_radius))
 
 
 func _process_phase_two_special(delta):
-	phase_two_special_timer -= delta
-	velocity.x = 0.0
+	phase_two_special_timer = maxf(phase_two_special_timer - delta, 0.0)
+	if phase_two_special != "leap":
+		velocity.x = 0.0
 
 	match phase_two_special:
-		"leap_warning", "spin_warning", "blast_warning":
+		"throw_warning", "ball_slam_warning", "leap_warning", "spin_warning", "ground_slam_warning", "blast_warning":
 			_update_warning_markers()
 			if phase_two_special_timer <= 0.0:
 				_clear_warning_markers()
 				match phase_two_special:
+					"throw_warning":
+						phase_two_special = "throw"
+						phase_two_special_timer = 0.52
+						_set_action("throw")
+					"ball_slam_warning":
+						phase_two_special = "ball_slam"
+						phase_two_special_timer = 0.74
+						_set_action("ball_slam")
 					"leap_warning":
 						phase_two_special = "leap"
-						phase_two_special_timer = 2.5
+						phase_two_special_timer = 2.4
 						var horizontal_distance = phase_two_special_target.x - global_position.x
-						velocity.x = clampf(horizontal_distance, -PHASE_TWO_LEAP_HORIZONTAL_SPEED, PHASE_TWO_LEAP_HORIZONTAL_SPEED)
+						var flight_time = 2.0 * absf(PHASE_TWO_LEAP_SPEED) / GRAVITY
+						velocity.x = clampf(
+							horizontal_distance / flight_time,
+							-PHASE_TWO_LEAP_HORIZONTAL_SPEED,
+							PHASE_TWO_LEAP_HORIZONTAL_SPEED
+						)
 						velocity.y = PHASE_TWO_LEAP_SPEED
 						_set_action("jump")
 					"spin_warning":
 						phase_two_special = "spin"
 						phase_two_special_timer = PHASE_TWO_SPIN_DURATION
 						_set_action("spin")
+					"ground_slam_warning":
+						phase_two_special = "ground_slam"
+						phase_two_special_timer = 0.66
+						_set_action("ground_slam")
 					"blast_warning":
 						phase_two_special = "blast"
-						phase_two_special_timer = 0.55
+						phase_two_special_timer = 0.52
 						_set_action("big_blast")
-						_damage_phase_two_area(phase_two_special_target, 210.0, PHASE_TWO_BLAST_DAMAGE)
+
+		"throw":
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
+				_fire_phase_two_spread()
+				phase_two_attack_fired = true
+			if phase_two_special_timer <= 0.0:
+				_finish_phase_two_special()
+
+		"ball_slam":
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 4.0:
+				_fire_phase_two_ring()
+				phase_two_attack_fired = true
+			if phase_two_special_timer <= 0.0:
+				_finish_phase_two_special()
 
 		"leap":
 			_set_action("jump")
 			if not is_on_floor():
 				phase_two_leap_left_ground = true
-			elif phase_two_leap_left_ground or phase_two_special_timer <= 0.0:
+			elif phase_two_leap_left_ground:
 				phase_two_special = "leap_burst"
-				phase_two_special_timer = 0.55
+				phase_two_special_timer = 0.52
 				velocity.x = 0.0
+				phase_two_attack_fired = false
 				_set_action("jump_burst")
-				_damage_phase_two_area(global_position, 190.0, PHASE_TWO_LEAP_DAMAGE)
 
 		"leap_burst":
 			_set_action("jump_burst")
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
+				_damage_phase_two_area(global_position, 155.0, PHASE_TWO_LEAP_DAMAGE)
+				phase_two_attack_fired = true
 			if phase_two_special_timer <= 0.0:
 				_finish_phase_two_special()
 
 		"spin":
 			_set_action("spin")
-			sprite.rotation += delta * 14.0
-			if not phase_two_special_hit and _player_in_phase_two_range(global_position, 150.0):
-				player.take_boss_hit(PHASE_TWO_SPIN_DAMAGE)
-				phase_two_special_hit = true
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
+				_damage_phase_two_area(global_position, 145.0, PHASE_TWO_SPIN_DAMAGE)
+				phase_two_attack_fired = true
+			if phase_two_special_timer <= 0.0:
+				_finish_phase_two_special()
+
+		"ground_slam":
+			_set_action("ground_slam")
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 4.0:
+				_damage_phase_two_area(global_position, 140.0, PHASE_TWO_GROUND_SLAM_DAMAGE)
+				_fire_phase_two_cross()
+				phase_two_attack_fired = true
 			if phase_two_special_timer <= 0.0:
 				_finish_phase_two_special()
 
 		"blast":
 			_set_action("big_blast")
+			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
+				_damage_phase_two_area(phase_two_special_target, 155.0, PHASE_TWO_BLAST_DAMAGE)
+				phase_two_attack_fired = true
 			if phase_two_special_timer <= 0.0:
 				_finish_phase_two_special()
 
@@ -349,15 +389,18 @@ func _process_phase_two_special(delta):
 
 func _damage_phase_two_area(origin: Vector2, radius: float, damage: int):
 	if _player_in_phase_two_range(origin, radius):
-		player.take_boss_hit(damage)
+		player.take_damage(damage)
 
 
 func _player_in_phase_two_range(origin: Vector2, radius: float) -> bool:
 	if not is_instance_valid(player):
 		return false
+	var offset = player.global_position - origin
+	var vertical_radius = radius * 0.38
 	return (
-		absf(player.global_position.x - origin.x) <= radius
-		and absf(player.global_position.y - origin.y) <= 150.0
+		(offset.x * offset.x) / (radius * radius)
+		+ (offset.y * offset.y) / (vertical_radius * vertical_radius)
+		<= 1.0
 	)
 
 
@@ -366,35 +409,36 @@ func _finish_phase_two_special():
 	phase_two_special_timer = 0.0
 	velocity.x = 0.0
 	sprite.rotation = 0.0
-	barrage_state = BarrageState.REST
-	barrage_timer = 1.8
+	phase_two_rest_timer = PHASE_TWO_REST_DURATION
 	_set_action("walk")
 
 
-func _start_phase_two_warning():
-	warning_origins = _get_phase_two_attack_origins()
-	barrage_state = BarrageState.WARNING
-	barrage_timer = PHASE_TWO_WARNING_DURATION
-	velocity.x = 0.0
-	for origin in warning_origins:
-		warning_markers.append(_create_warning_marker(origin))
-
-
-func _get_phase_two_attack_origins() -> Array[Vector2]:
+func _get_phase_two_stone_origins() -> Array[Vector2]:
 	var camera = get_viewport().get_camera_2d()
 	var camera_position = camera.global_position if camera != null else global_position
 	var viewport_size = get_viewport_rect().size
 	var view_top = camera_position.y - viewport_size.y * 0.5
-	var target = player.global_position
 	var side_y = clampf(
-		target.y,
+		player.global_position.y,
 		view_top + 48.0,
 		minf(view_top + viewport_size.y - 72.0, 550.0)
 	)
-	var top_x = clampf(target.x, ARENA_LEFT_INNER + 70.0, ARENA_RIGHT_INNER - 70.0)
-	var bottom_x = clampf(top_x + 140.0, ARENA_LEFT_INNER + 70.0, ARENA_RIGHT_INNER - 70.0)
+	var top_x = clampf(
+		player.global_position.x,
+		ARENA_LEFT_INNER + 70.0,
+		ARENA_RIGHT_INNER - 70.0
+	)
+	var bottom_x = clampf(
+		top_x + 140.0,
+		ARENA_LEFT_INNER + 70.0,
+		ARENA_RIGHT_INNER - 70.0
+	)
 	if absf(bottom_x - top_x) < 90.0:
-		bottom_x = clampf(top_x - 140.0, ARENA_LEFT_INNER + 70.0, ARENA_RIGHT_INNER - 70.0)
+		bottom_x = clampf(
+			top_x - 140.0,
+			ARENA_LEFT_INNER + 70.0,
+			ARENA_RIGHT_INNER - 70.0
+		)
 	var bottom_y = minf(view_top + viewport_size.y - 48.0, 555.0)
 
 	var origins: Array[Vector2] = [
@@ -406,10 +450,36 @@ func _get_phase_two_attack_origins() -> Array[Vector2]:
 	return origins
 
 
-func _create_warning_marker(world_position: Vector2) -> Node2D:
+func _create_warning_marker(
+	world_position: Vector2,
+	radius: float,
+	triangle_offset: float = -62.0
+) -> Node2D:
 	var marker = Node2D.new()
 	marker.position = world_position
 	marker.z_index = 20
+
+	var danger_points = PackedVector2Array()
+	for point_index in range(33):
+		var angle = TAU * float(point_index) / 32.0
+		danger_points.append(
+			Vector2(cos(angle) * radius, sin(angle) * radius * 0.38)
+		)
+
+	var danger_zone = Polygon2D.new()
+	danger_zone.polygon = danger_points
+	danger_zone.color = Color(1.0, 0.24, 0.04, 0.16)
+	danger_zone.z_index = -2
+	danger_zone.z_as_relative = false
+	marker.add_child(danger_zone)
+
+	var danger_outline = Line2D.new()
+	danger_outline.points = danger_points
+	danger_outline.width = 3.0
+	danger_outline.default_color = Color(1.0, 0.43, 0.08, 0.8)
+	danger_outline.z_index = -2
+	danger_outline.z_as_relative = false
+	marker.add_child(danger_outline)
 
 	var triangle = Polygon2D.new()
 	triangle.polygon = PackedVector2Array([
@@ -417,6 +487,7 @@ func _create_warning_marker(world_position: Vector2) -> Node2D:
 		Vector2(17, 13),
 		Vector2(-17, 13)
 	])
+	triangle.position.y = triangle_offset
 	triangle.color = Color(1.0, 0.73, 0.12, 1.0)
 	marker.add_child(triangle)
 
@@ -458,25 +529,9 @@ func _update_warning_markers():
 			marker.scale = Vector2.ONE * pulse
 
 
-func _fire_phase_two_wave():
-	match phase_two_wave_index % 3:
-		0:
-			_set_action("throw")
-			phase_two_throw_pending = true
-			phase_two_throw_timer = 0.3
-		1:
-			_set_action("ball_slam")
-			_fire_phase_two_ring()
-		2:
-			_set_action("ground_slam")
-			_fire_phase_two_cross()
-	phase_two_wave_index += 1
-	barrage_shot_timer = PHASE_TWO_SHOT_INTERVAL
-
-
 func _fire_phase_two_spread():
 	var origin = global_position + Vector2(0.0, -52.0)
-	var direction = (player.global_position - origin).normalized()
+	var direction = (phase_two_special_target - origin).normalized()
 	if direction == Vector2.ZERO:
 		direction = Vector2.LEFT
 	origin += Vector2(signf(direction.x) * 46.0, 0.0)
@@ -501,19 +556,19 @@ func _fire_phase_two_cross():
 	var max_lane_y = minf(view_top + viewport_size.y - 72.0, 550.0)
 	var min_lane_x = ARENA_LEFT_INNER + 40.0
 	var max_lane_x = ARENA_RIGHT_INNER - 40.0
-	var side_y = warning_origins[0].y
+	var side_y = phase_two_stone_origins[0].y
 	var side_lanes: Array[float] = [
 		clampf(side_y - 70.0, min_lane_y, max_lane_y),
 		side_y,
 		clampf(side_y + 70.0, min_lane_y, max_lane_y)
 	]
-	var top_x = warning_origins[2].x
+	var top_x = phase_two_stone_origins[2].x
 	var top_lanes: Array[float] = [
 		clampf(top_x - 100.0, min_lane_x, max_lane_x),
 		top_x,
 		clampf(top_x + 100.0, min_lane_x, max_lane_x)
 	]
-	var bottom_x = warning_origins[3].x
+	var bottom_x = phase_two_stone_origins[3].x
 	var bottom_lanes: Array[float] = [
 		clampf(bottom_x - 60.0, min_lane_x, max_lane_x),
 		clampf(bottom_x, min_lane_x, max_lane_x),
@@ -521,12 +576,24 @@ func _fire_phase_two_cross():
 	]
 
 	for lane_y in side_lanes:
-		_spawn_phase_two_projectile(Vector2(warning_origins[0].x, lane_y), Vector2.RIGHT)
-		_spawn_phase_two_projectile(Vector2(warning_origins[1].x, lane_y), Vector2.LEFT)
+		_spawn_phase_two_projectile(
+			Vector2(phase_two_stone_origins[0].x, lane_y),
+			Vector2.RIGHT
+		)
+		_spawn_phase_two_projectile(
+			Vector2(phase_two_stone_origins[1].x, lane_y),
+			Vector2.LEFT
+		)
 	for lane_x in top_lanes:
-		_spawn_phase_two_projectile(Vector2(lane_x, warning_origins[2].y), Vector2.DOWN)
+		_spawn_phase_two_projectile(
+			Vector2(lane_x, phase_two_stone_origins[2].y),
+			Vector2.DOWN
+		)
 	for lane_x in bottom_lanes:
-		_spawn_phase_two_projectile(Vector2(lane_x, warning_origins[3].y), Vector2.UP)
+		_spawn_phase_two_projectile(
+			Vector2(lane_x, phase_two_stone_origins[3].y),
+			Vector2.UP
+		)
 
 
 func _spawn_phase_two_projectile(origin: Vector2, direction: Vector2):
@@ -573,7 +640,8 @@ func take_damage(damage):
 	CHARACTER_HURT_AUDIO.play_at(self)
 	health_bar.value = maxf(health, 0.0)
 	if health > 0:
-		_set_action("hit")
+		if phase == 1 or phase_two_special == "":
+			_set_action("hit")
 		return
 
 	if phase == 1:
@@ -586,15 +654,15 @@ func take_damage(damage):
 		phase_one_stunned = false
 		stun_indicator.hide()
 		sprite.rotation = 0.0
-		barrage_state = BarrageState.REST
-		barrage_timer = 0.0
+		_clear_warning_markers()
+		phase_two_rest_timer = 0.8
 		phase_two_intro_timer = PHASE_TWO_INTRO_DURATION
 		phase_two_attack_index = 0
-		phase_two_wave_index = 0
+		phase_two_stone_origins.clear()
 		phase_two_special = ""
-		phase_two_throw_pending = false
-		phase_two_throw_timer = 0.0
-		_set_action("aura")
+		phase_two_attack_fired = false
+		phase_two_leap_left_ground = false
+		_set_action("guard")
 		return
 
 	CHARACTER_HURT_AUDIO.play_boss_death_at(self)
@@ -615,16 +683,31 @@ func _update_action_animation(_delta):
 	if phase == 2:
 		var phase_two_sequence = _get_phase_two_sequence(current_action)
 		var frame_count = _get_phase_two_frame_count(current_action)
-		animation_frame = int(animation_time / 0.10) % frame_count
+		if current_action == "walk" or current_action == "guard" or current_action == "spin":
+			animation_frame = int(animation_time / PHASE_TWO_FRAME_DURATION) % frame_count
+		else:
+			animation_frame = mini(
+				int(animation_time / PHASE_TWO_FRAME_DURATION),
+				frame_count - 1
+			)
+		var phase_two_frame_width = phase_two_sequence.get_width() / float(frame_count)
 		var phase_two_region = AtlasTexture.new()
 		phase_two_region.atlas = phase_two_sequence
-		phase_two_region.region = _get_frame_region(
-			phase_two_sequence, animation_frame, frame_count
+		phase_two_region.region = Rect2(
+			animation_frame * phase_two_frame_width,
+			0.0,
+			phase_two_frame_width,
+			phase_two_sequence.get_height()
 		)
 		sprite.texture = phase_two_region
 		sprite.scale = Vector2(1.2, 1.2)
 		if is_instance_valid(player):
-			sprite.flip_h = player.global_position.x > global_position.x
+			if absf(velocity.x) > 1.0:
+				sprite.flip_h = velocity.x < 0.0
+			elif phase_two_special != "":
+				sprite.flip_h = phase_two_facing_left
+			else:
+				sprite.flip_h = player.global_position.x < global_position.x
 		return
 
 	var sequence: Texture2D
@@ -639,18 +722,17 @@ func _update_action_animation(_delta):
 			sequence = idle_sequence
 
 	animation_frame = int(animation_time / 0.10) % BEETLE_FRAME_COUNT
+	var frame_width = sequence.get_width() / float(BEETLE_FRAME_COUNT)
 	var region = AtlasTexture.new()
 	region.atlas = sequence
-	region.region = _get_frame_region(sequence, animation_frame, BEETLE_FRAME_COUNT)
+	region.region = Rect2(
+		animation_frame * frame_width,
+		0.0,
+		frame_width,
+		sequence.get_height()
+	)
 	sprite.texture = region
 	sprite.scale = Vector2(0.8, 0.8)
-
-
-func _get_frame_region(sequence: Texture2D, frame_index: int, frame_count: int) -> Rect2:
-	var texture_width = sequence.get_width()
-	var frame_start = floori(float(texture_width * frame_index) / frame_count)
-	var frame_end = floori(float(texture_width * (frame_index + 1)) / frame_count)
-	return Rect2(frame_start, 0.0, frame_end - frame_start, sequence.get_height())
 
 
 func _get_phase_two_sequence(action_name: String) -> Texture2D:
@@ -671,8 +753,6 @@ func _get_phase_two_sequence(action_name: String) -> Texture2D:
 			return phase_two_spin
 		"big_blast":
 			return phase_two_big_blast
-		"aura":
-			return phase_two_aura
 		_:
 			return phase_two_guard
 
@@ -685,7 +765,7 @@ func _get_phase_two_frame_count(action_name: String) -> int:
 			return 6
 		"jump", "jump_burst", "ground_slam":
 			return 5
-		"spin", "throw", "aura":
+		"spin", "throw":
 			return 4
 		"big_blast":
 			return 3
