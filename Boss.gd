@@ -18,6 +18,7 @@ var max_health = 100
 var health = 100
 
 @onready var health_bar = $ProgressBar
+@onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
 var player
 var attack_timer = 0.0
@@ -28,6 +29,8 @@ var stun_timer = 0.0
 func _ready():
 	add_to_group("boss")
 	player = get_tree().get_first_node_in_group("player")
+	anim.animation_finished.connect(_on_animation_finished)
+	anim.play("idle")
 
 
 func _physics_process(delta):
@@ -63,8 +66,12 @@ func _physics_process(delta):
 		special_attack()
 		special_timer = SPECIAL_COOLDOWN
 
+	_update_animation()
+
 
 func attack_player():
+	_play_attack_animation()
+
 	if player.try_perfect_block():
 		perfect_blocked()
 		return
@@ -74,12 +81,33 @@ func attack_player():
 
 
 func special_attack():
+	_play_attack_animation()
+
 	if player.try_perfect_block():
 		perfect_blocked()
 		return
 
 	player.take_damage(SPECIAL_DAMAGE)
 	print("Boss 發動特殊攻擊！")
+
+
+func _play_attack_animation():
+	if anim.animation != "attack":
+		anim.play("attack")
+
+
+func _update_animation():
+	if anim.animation == "attack":
+		return
+
+	var next_animation = "walk" if velocity.length_squared() > 1.0 else "idle"
+	if anim.animation != next_animation:
+		anim.play(next_animation)
+
+
+func _on_animation_finished():
+	if anim.animation == "attack":
+		_update_animation()
 
 
 func perfect_blocked():
