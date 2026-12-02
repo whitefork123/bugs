@@ -14,19 +14,19 @@ const PHASE_ONE_SPEED_INCREMENT = 35.0
 const PHASE_ONE_STUN_DURATION = 2.0
 const PHASE_ONE_DAMAGE = 24
 const PHASE_TWO_DAMAGE = 10
-const PHASE_TWO_WARNING_DURATION = 0.52
-const PHASE_TWO_REST_DURATION = 0.6
-const PHASE_TWO_PROJECTILE_SPEED = 330.0
+const PHASE_TWO_WARNING_DURATION = 0.42
+const PHASE_TWO_REST_DURATION = 0.45
+const PHASE_TWO_PROJECTILE_SPEED = 390.0
 const PHASE_TWO_INTRO_DURATION = 0.95
 const PHASE_TWO_FRAME_DURATION = 0.085
 const PHASE_TWO_LEAP_SPEED = -640.0
-const PHASE_TWO_LEAP_HORIZONTAL_SPEED = 330.0
+const PHASE_TWO_LEAP_HORIZONTAL_SPEED = 370.0
 const PHASE_TWO_LEAP_DAMAGE = 22
 const PHASE_TWO_GROUND_SLAM_DAMAGE = 22
-const PHASE_TWO_SPIN_DURATION = 0.68
+const PHASE_TWO_SPIN_DURATION = 0.6
 const PHASE_TWO_SPIN_DAMAGE = 18
 const PHASE_TWO_BLAST_DAMAGE = 26
-const PHASE_TWO_CHARGE_SPEED = 520.0
+const PHASE_TWO_CHARGE_SPEED = 600.0
 const PHASE_TWO_CHARGE_DAMAGE = 24
 const ARENA_LEFT_INNER = 3320.0
 const ARENA_RIGHT_INNER = 4280.0
@@ -195,7 +195,7 @@ func _process_phase_two(delta):
 		return
 
 	phase_two_rest_timer -= delta
-	_set_phase_two_movement(145.0)
+	_set_phase_two_movement(165.0)
 	_set_action("walk")
 	_update_action_animation(delta)
 	if phase_two_rest_timer > 0.0:
@@ -240,6 +240,15 @@ func _set_phase_two_movement(speed: float):
 	velocity.x = direction * speed
 
 
+func _predict_player_x(lead_time: float) -> float:
+	var predicted_x = player.global_position.x + clampf(
+		player.velocity.x * lead_time,
+		-260.0,
+		260.0
+	)
+	return clampf(predicted_x, ARENA_LEFT_INNER + 70.0, ARENA_RIGHT_INNER - 70.0)
+
+
 func _start_phase_two_special(special_name: String):
 	_clear_warning_markers()
 	velocity.x = 0.0
@@ -257,7 +266,7 @@ func _start_phase_two_special(special_name: String):
 			var max_leap_distance = PHASE_TWO_LEAP_HORIZONTAL_SPEED * flight_time
 			phase_two_special_target = Vector2(
 				clampf(
-					player.global_position.x,
+					_predict_player_x(PHASE_TWO_WARNING_DURATION + flight_time * 0.75),
 					maxf(ARENA_LEFT_INNER + 70.0, global_position.x - max_leap_distance),
 					minf(ARENA_RIGHT_INNER - 70.0, global_position.x + max_leap_distance)
 				),
@@ -265,29 +274,29 @@ func _start_phase_two_special(special_name: String):
 			)
 		"blast":
 			phase_two_special_target = Vector2(
-				clampf(
-					player.global_position.x,
-					ARENA_LEFT_INNER + 70.0,
-					ARENA_RIGHT_INNER - 70.0
-				),
+				_predict_player_x(PHASE_TWO_WARNING_DURATION + PHASE_TWO_FRAME_DURATION * 2.0),
 				575.0
 			)
 		"throw":
-			phase_two_special_target = player.global_position
+			phase_two_special_target = Vector2(
+				_predict_player_x(PHASE_TWO_WARNING_DURATION + 0.4),
+				player.global_position.y
+			)
 		"charge":
-			var charge_direction = signf(player.global_position.x - global_position.x)
+			var predicted_player_x = _predict_player_x(PHASE_TWO_WARNING_DURATION + 0.4)
+			var charge_direction = signf(predicted_player_x - global_position.x)
 			if charge_direction == 0.0:
 				charge_direction = phase_two_move_direction
 			phase_two_facing_left = charge_direction < 0.0
 			phase_two_charge_end_x = clampf(
-				player.global_position.x + charge_direction * 170.0,
+				predicted_player_x + charge_direction * 170.0,
 				ARENA_LEFT_INNER + 70.0,
 				ARENA_RIGHT_INNER - 70.0
 			)
-			phase_two_special_target = player.global_position
+			phase_two_special_target = Vector2(predicted_player_x, player.global_position.y)
 		"dung_rain":
 			var center_x = clampf(
-				player.global_position.x,
+				_predict_player_x(PHASE_TWO_WARNING_DURATION + 0.9),
 				ARENA_LEFT_INNER + 150.0,
 				ARENA_RIGHT_INNER - 150.0
 			)
@@ -334,11 +343,11 @@ func _process_phase_two_special(delta):
 				match phase_two_special:
 					"throw_warning":
 						phase_two_special = "throw"
-						phase_two_special_timer = 0.45
+						phase_two_special_timer = 0.4
 						_set_action("throw")
 					"ball_slam_warning":
 						phase_two_special = "ball_slam"
-						phase_two_special_timer = 0.62
+						phase_two_special_timer = 0.54
 						_set_action("ball_slam")
 					"leap_warning":
 						phase_two_special = "leap"
@@ -358,19 +367,24 @@ func _process_phase_two_special(delta):
 						_set_action("spin")
 					"ground_slam_warning":
 						phase_two_special = "ground_slam"
-						phase_two_special_timer = 0.58
+						phase_two_special_timer = 0.52
 						_set_action("ground_slam")
 					"blast_warning":
 						phase_two_special = "blast"
-						phase_two_special_timer = 0.45
+						phase_two_special_timer = 0.4
 						_set_action("big_blast")
 					"charge_warning":
 						phase_two_special = "charge"
-						phase_two_special_timer = 0.8
+						phase_two_special_timer = clampf(
+							absf(phase_two_charge_end_x - global_position.x)
+								/ PHASE_TWO_CHARGE_SPEED + 0.08,
+							0.55,
+							1.5
+						)
 						_set_action("spin")
 					"dung_rain_warning":
 						phase_two_special = "dung_rain"
-						phase_two_special_timer = 0.45
+						phase_two_special_timer = 0.4
 						_set_action("ground_slam")
 
 		"throw":
@@ -393,7 +407,7 @@ func _process_phase_two_special(delta):
 				phase_two_leap_left_ground = true
 			elif phase_two_leap_left_ground:
 				phase_two_special = "leap_burst"
-				phase_two_special_timer = 0.45
+				phase_two_special_timer = 0.4
 				velocity.x = 0.0
 				phase_two_attack_fired = false
 				_set_action("jump_burst")
@@ -485,13 +499,14 @@ func _get_phase_two_stone_origins() -> Array[Vector2]:
 	var camera_position = camera.global_position if camera != null else global_position
 	var viewport_size = get_viewport_rect().size
 	var view_top = camera_position.y - viewport_size.y * 0.5
+	var predicted_player_x = _predict_player_x(PHASE_TWO_WARNING_DURATION + 0.35)
 	var side_y = clampf(
 		player.global_position.y,
 		view_top + 48.0,
 		minf(view_top + viewport_size.y - 72.0, 550.0)
 	)
 	var top_x = clampf(
-		player.global_position.x,
+		predicted_player_x,
 		ARENA_LEFT_INNER + 70.0,
 		ARENA_RIGHT_INNER - 70.0
 	)
@@ -598,7 +613,12 @@ func _update_warning_markers():
 
 func _fire_phase_two_spread():
 	var origin = global_position + Vector2(0.0, -52.0)
-	var direction = (phase_two_special_target - origin).normalized()
+	var projectile_flight_time = origin.distance_to(player.global_position) / PHASE_TWO_PROJECTILE_SPEED
+	var predicted_target = Vector2(
+		_predict_player_x(projectile_flight_time),
+		player.global_position.y
+	)
+	var direction = (predicted_target - origin).normalized()
 	if direction == Vector2.ZERO:
 		direction = Vector2.LEFT
 	origin += Vector2(signf(direction.x) * 46.0, 0.0)
