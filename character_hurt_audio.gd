@@ -3,6 +3,7 @@ extends RefCounted
 const HURT_AUDIO: AudioStream = preload("res://stepir44-hurt-sound-435314_trimmed.wav")
 const DEATH_AUDIO: AudioStream = preload("res://universfield-male-death-scream-123078_trimmed.wav")
 const BOSS_DEATH_AUDIO: AudioStream = preload("res://freesound_gamestudio-boss-character-attack-vocal-2-408436_trimmed.wav")
+const SCORPION_ATTACK_AUDIO: AudioStream = preload("res://yodguard-scorpion-claw-attack-7-482512.mp3")
 
 
 static func play_at(character: Node2D):
@@ -15,6 +16,10 @@ static func play_death_at(character: Node2D):
 
 static func play_boss_death_at(character: Node2D):
 	_play_audio_at(character, BOSS_DEATH_AUDIO)
+
+
+static func play_scorpion_attack_at(character: Node2D):
+	_play_audio_at(character, SCORPION_ATTACK_AUDIO)
 
 
 static func _play_audio_at(character: Node2D, stream: AudioStream):
