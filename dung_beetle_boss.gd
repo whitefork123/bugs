@@ -31,6 +31,8 @@ const PHASE_TWO_CHARGE_DAMAGE = 24
 const ARENA_LEFT_INNER = 3320.0
 const ARENA_RIGHT_INNER = 4280.0
 const DUNG_BALL_PROJECTILE_SCENE = preload("res://dung_ball_projectile.tscn")
+const PHASE_ONE_ROLLING_SOUND: AudioStreamMP3 = preload("res://lordsonny-rock-cinematic-161648.mp3")
+const WALL_IMPACT_SOUND: AudioStreamMP3 = preload("res://freesound_community-punch_a_wall-82402.mp3")
 
 var phase = 1
 var max_health = PHASE_ONE_HEALTH
@@ -77,6 +79,8 @@ var animation_time = 0.0
 var animation_frame = 0
 var current_action = "idle"
 var stun_indicator: Label
+var rolling_sound_player: AudioStreamPlayer2D
+var wall_impact_player: AudioStreamPlayer2D
 
 const BEETLE_FRAME_COUNT = 4
 
@@ -102,6 +106,18 @@ func _ready():
 	phase_two_big_blast = load("res://dung_beetle_p2_big_blast.png")
 	phase_two_throw = load("res://dung_beetle_p2_throw.png")
 	sprite.texture = idle_sequence
+	rolling_sound_player = AudioStreamPlayer2D.new()
+	rolling_sound_player.name = "PhaseOneRollingSound"
+	var rolling_sound = PHASE_ONE_ROLLING_SOUND.duplicate() as AudioStreamMP3
+	rolling_sound.loop = true
+	rolling_sound_player.stream = rolling_sound
+	rolling_sound_player.bus = "SFX"
+	add_child(rolling_sound_player)
+	wall_impact_player = AudioStreamPlayer2D.new()
+	wall_impact_player.name = "WallImpactSound"
+	wall_impact_player.stream = WALL_IMPACT_SOUND
+	wall_impact_player.bus = "SFX"
+	add_child(wall_impact_player)
 	_set_action("push")
 	_create_stun_indicator()
 
@@ -129,6 +145,7 @@ func _physics_process(delta):
 
 func _process_push_movement(delta):
 	if phase_one_stunned:
+		rolling_sound_player.stop()
 		velocity.x = 0.0
 		phase_one_stun_timer -= delta
 		sprite.rotation = sin(animation_time * 16.0) * 0.12
@@ -148,6 +165,9 @@ func _process_push_movement(delta):
 			stun_indicator.scale = Vector2.ONE
 			_set_action("push")
 		return
+
+	if not rolling_sound_player.playing:
+		rolling_sound_player.play()
 
 	phase_one_speed = minf(
 		phase_one_speed + PHASE_ONE_ACCELERATION * delta,
@@ -170,6 +190,8 @@ func _process_push_movement(delta):
 
 func _start_phase_one_stun():
 	phase_one_stunned = true
+	rolling_sound_player.stop()
+	wall_impact_player.play()
 	phase_one_stun_timer = PHASE_ONE_STUN_DURATION
 	phase_one_direction *= -1.0
 	phase_one_base_speed = minf(
@@ -743,6 +765,7 @@ func take_damage(damage):
 		return
 
 	if phase == 1:
+		rolling_sound_player.stop()
 		phase_defeated.emit()
 		phase = 2
 		max_health = PHASE_TWO_HEALTH
