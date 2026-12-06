@@ -77,7 +77,7 @@ var hit_stop_timer = 0.0
 # 體力系統
 # ==============================
 const MAX_STAMINA = 100.0
-const DASH_STAMINA_COST = 25.0
+const DASH_STAMINA_COST = 30.0
 const BLOCK_STAMINA_COST = 15.0
 
 const STAMINA_RECOVERY = 20.0
