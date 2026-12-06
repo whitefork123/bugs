@@ -95,6 +95,7 @@ func _ready():
 	spit_sound_player = AudioStreamPlayer.new()
 	spit_sound_player.name = "SpitSound"
 	spit_sound_player.stream = SPIT_SOUND
+	spit_sound_player.bus = "SFX"
 	spit_sound_player.pitch_scale = 1.5
 	spit_sound_player.max_polyphony = SPIT_COUNT
 	add_child(spit_sound_player)
@@ -102,6 +103,7 @@ func _ready():
 	dive_sound_player = AudioStreamPlayer.new()
 	dive_sound_player.name = "DiveSound"
 	dive_sound_player.stream = DIVE_SOUND
+	dive_sound_player.bus = "SFX"
 	add_child(dive_sound_player)
 
 	if anim != null:

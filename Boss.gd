@@ -39,6 +39,7 @@ func _ready():
 	bite_sound_player = AudioStreamPlayer.new()
 	bite_sound_player.name = "BiteSound"
 	bite_sound_player.stream = BITE_SOUND
+	bite_sound_player.bus = "SFX"
 	bite_sound_player.max_polyphony = 2
 	add_child(bite_sound_player)
 

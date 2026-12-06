@@ -55,6 +55,7 @@ func _ready():
 	bite_sound_player = AudioStreamPlayer.new()
 	bite_sound_player.name = "BiteSound"
 	bite_sound_player.stream = BITE_SOUND
+	bite_sound_player.bus = "SFX"
 	add_child(bite_sound_player)
 
 	anim.animation_finished.connect(_on_animation_finished)

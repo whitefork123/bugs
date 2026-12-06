@@ -58,6 +58,7 @@ func _start_desert_music():
 	desert_music = AudioStreamPlayer.new()
 	desert_music.name = "DesertLevelMusic"
 	desert_music.stream = music_stream
+	desert_music.bus = "Music"
 	add_child(desert_music)
 	desert_music.play()
 
@@ -69,6 +70,7 @@ func _start_dung_beetle_phase_one_music():
 	dung_beetle_phase_one_music = AudioStreamPlayer.new()
 	dung_beetle_phase_one_music.name = "DungBeetlePhaseOneMusic"
 	dung_beetle_phase_one_music.stream = music_stream
+	dung_beetle_phase_one_music.bus = "Music"
 	add_child(dung_beetle_phase_one_music)
 	dung_beetle_phase_one_music.play()
 
@@ -80,6 +82,7 @@ func _start_dung_beetle_phase_two_music():
 	dung_beetle_phase_two_music = AudioStreamPlayer.new()
 	dung_beetle_phase_two_music.name = "DungBeetlePhaseTwoMusic"
 	dung_beetle_phase_two_music.stream = music_stream
+	dung_beetle_phase_two_music.bus = "Music"
 	add_child(dung_beetle_phase_two_music)
 	dung_beetle_phase_two_music.play()
 

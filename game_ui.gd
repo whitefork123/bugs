@@ -173,15 +173,15 @@ func _build_pause_menu():
 	pause_overlay.visible = false
 	add_child(pause_overlay)
 
-	var panel = _make_panel("PauseMenu", Vector2(380, 470))
+	var panel = _make_panel("PauseMenu", Vector2(420, 570))
 	panel.anchor_left = 0.5
 	panel.anchor_top = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
-	panel.offset_left = -190
-	panel.offset_top = -235
-	panel.offset_right = 190
-	panel.offset_bottom = 235
+	panel.offset_left = -210
+	panel.offset_top = -285
+	panel.offset_right = 210
+	panel.offset_bottom = 285
 	panel.z_index = 1
 	panel.reparent(pause_overlay, false)
 
@@ -213,6 +213,11 @@ func _build_pause_menu():
 	level_progress_bar.custom_minimum_size = Vector2(0, 14)
 	layout.add_child(level_progress_bar)
 
+	layout.add_child(_make_label("音量", 15, GREEN_COLOR))
+	_add_volume_control(layout, "主音量", "Master")
+	_add_volume_control(layout, "背景音樂", "Music")
+	_add_volume_control(layout, "音效", "SFX")
+
 	var resume_button = Button.new()
 	resume_button.text = "RESUME"
 	_style_button(resume_button)
@@ -233,6 +238,49 @@ func _build_pause_menu():
 
 	pause_overlay.visible = false
 	assert(panel.get_parent() == pause_overlay)
+
+
+func _add_volume_control(layout: VBoxContainer, title: String, bus_name: String):
+	var bus_index = AudioServer.get_bus_index(bus_name)
+	if bus_index < 0:
+		push_error("找不到音訊匯流排：%s" % bus_name)
+		return
+
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(_make_label(title, 13, TEXT_COLOR, 90))
+
+	var slider = HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size = Vector2(120, 20)
+
+	var value_label = _make_label("", 13, TEXT_COLOR, 42)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	slider.value = roundi(
+		db_to_linear(AudioServer.get_bus_volume_db(bus_index)) * 100.0
+	)
+	value_label.text = "%d%%" % roundi(slider.value)
+	slider.value_changed.connect(_on_volume_changed.bind(bus_name, value_label))
+
+	row.add_child(slider)
+	row.add_child(value_label)
+	layout.add_child(row)
+
+
+func _on_volume_changed(value: float, bus_name: String, value_label: Label):
+	var bus_index = AudioServer.get_bus_index(bus_name)
+	if bus_index < 0:
+		push_error("找不到音訊匯流排：%s" % bus_name)
+		return
+
+	value_label.text = "%d%%" % roundi(value)
+	AudioServer.set_bus_volume_db(
+		bus_index,
+		linear_to_db(maxf(value / 100.0, 0.0001))
+	)
 
 
 func _update_player_hud():
@@ -391,6 +439,7 @@ func _show_victory_screen():
 	victory_sound_player.name = "VictoryFanfare"
 	victory_sound_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	victory_sound_player.stream = VICTORY_FANFARE
+	victory_sound_player.bus = "SFX"
 	add_child(victory_sound_player)
 	victory_sound_player.play()
 
@@ -410,6 +459,7 @@ func _show_death_screen():
 	failure_sound_player.name = "FailureSound"
 	failure_sound_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	failure_sound_player.stream = FAILURE_SOUND
+	failure_sound_player.bus = "SFX"
 	add_child(failure_sound_player)
 	failure_sound_player.play()
 

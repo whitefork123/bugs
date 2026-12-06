@@ -138,21 +138,25 @@ func _ready():
 	jump_audio_player = AudioStreamPlayer2D.new()
 	jump_audio_player.name = "JumpAudio"
 	jump_audio_player.stream = JUMP_AUDIO
+	jump_audio_player.bus = "SFX"
 	add_child(jump_audio_player)
 
 	landing_audio_player = AudioStreamPlayer2D.new()
 	landing_audio_player.name = "LandingAudio"
 	landing_audio_player.stream = LANDING_AUDIO
+	landing_audio_player.bus = "SFX"
 	add_child(landing_audio_player)
 
 	dash_audio_player = AudioStreamPlayer2D.new()
 	dash_audio_player.name = "DashAudio"
 	dash_audio_player.stream = DASH_AUDIO
+	dash_audio_player.bus = "SFX"
 	add_child(dash_audio_player)
 
 	attack_audio_player = AudioStreamPlayer2D.new()
 	attack_audio_player.name = "AttackAudio"
 	attack_audio_player.stream = ATTACK_AUDIO
+	attack_audio_player.bus = "SFX"
 	add_child(attack_audio_player)
 
 	create_directional_shield()

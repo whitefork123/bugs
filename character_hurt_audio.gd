@@ -32,6 +32,7 @@ static func _play_audio_at(character: Node2D, stream: AudioStream):
 
 	var audio_player = AudioStreamPlayer2D.new()
 	audio_player.stream = stream
+	audio_player.bus = "SFX"
 	scene.add_child(audio_player)
 	audio_player.global_position = character.global_position
 	audio_player.finished.connect(audio_player.queue_free)
