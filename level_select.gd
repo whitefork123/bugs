@@ -11,13 +11,30 @@ const BORDER_COLOR = Color(0.45, 0.68, 0.31, 1.0)
 const TEXT_COLOR = Color(0.91, 0.96, 0.78, 1.0)
 const MUTED_COLOR = Color(0.65, 0.75, 0.61, 1.0)
 const ACCENT_COLOR = Color(0.62, 0.88, 0.28, 1.0)
+const UI_BUTTON_AUDIO = preload("res://ui_button_audio.gd")
+const LEVEL_SELECT_MUSIC: AudioStreamMP3 = preload("res://ncone-chiptune-garden-fight-535721.mp3")
+
+var level_select_music: AudioStreamPlayer
 
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_interface()
+	_start_level_select_music()
 	queue_redraw()
+
+
+func _start_level_select_music():
+	var music_stream = LEVEL_SELECT_MUSIC.duplicate() as AudioStreamMP3
+	music_stream.loop = true
+
+	level_select_music = AudioStreamPlayer.new()
+	level_select_music.name = "LevelSelectMusic"
+	level_select_music.stream = music_stream
+	level_select_music.bus = "Music"
+	add_child(level_select_music)
+	level_select_music.play()
 
 
 func _draw():
@@ -163,6 +180,7 @@ func _make_button(text: String, text_color: Color) -> Button:
 	button.add_theme_stylebox_override("hover", _hover_style())
 	button.add_theme_stylebox_override("pressed", _hover_style())
 	button.add_theme_stylebox_override("disabled", _panel_style())
+	button.pressed.connect(UI_BUTTON_AUDIO.play)
 	return button
 
 

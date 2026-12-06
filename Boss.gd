@@ -127,6 +127,7 @@ func perfect_blocked():
 	print("★ Boss 被完美格擋！ ★")
 
 	stun_timer = BLOCK_STUN_TIME
+	CHARACTER_HURT_AUDIO.play_dizzy_at(self)
 
 	var direction = player.global_position.direction_to(global_position)
 	velocity = direction * KNOCKBACK_SPEED

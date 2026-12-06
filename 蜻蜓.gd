@@ -387,6 +387,7 @@ func dive_attack():
 
 		is_diving = false
 		stun_timer = STUN_TIME
+		CHARACTER_HURT_AUDIO.play_dizzy_at(self)
 
 		print("蜻蜓 Boss 暈眩 2 秒！")
 		return

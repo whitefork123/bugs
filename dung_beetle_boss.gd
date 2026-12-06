@@ -171,6 +171,7 @@ func _process_push_movement(delta):
 func _start_phase_one_stun():
 	phase_one_stunned = true
 	phase_one_stun_timer = PHASE_ONE_STUN_DURATION
+	CHARACTER_HURT_AUDIO.play_dizzy_at(self)
 	phase_one_direction *= -1.0
 	phase_one_base_speed = minf(
 		phase_one_base_speed + PHASE_ONE_SPEED_INCREMENT,

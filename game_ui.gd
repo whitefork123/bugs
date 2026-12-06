@@ -9,6 +9,7 @@ const RED_COLOR = Color(0.91, 0.31, 0.28, 1.0)
 const LEVEL_SELECT_SCENE = "res://level_select.tscn"
 const FAILURE_SOUND: AudioStreamMP3 = preload("res://mori_sound-fx-loose-cartoon-521523.mp3")
 const VICTORY_FANFARE: AudioStreamMP3 = preload("res://freesound_community-success-fanfare-trumpets-6185.mp3")
+const UI_BUTTON_AUDIO = preload("res://ui_button_audio.gd")
 
 var player: Node
 var player_health_bar: ProgressBar
@@ -51,6 +52,7 @@ func _process(_delta):
 
 func _unhandled_input(event):
 	if not level_complete and not level_failed and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		UI_BUTTON_AUDIO.play()
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 
@@ -544,6 +546,7 @@ func _style_button(button: Button):
 	button.add_theme_color_override("font_color", TEXT_COLOR)
 	button.add_theme_color_override("font_hover_color", Color.WHITE)
 	button.add_theme_font_size_override("font_size", 15)
+	button.pressed.connect(UI_BUTTON_AUDIO.play)
 
 	var normal = _panel_style()
 	var hover = _panel_style()

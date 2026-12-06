@@ -632,6 +632,7 @@ func apply_stun(duration: float):
 		return
 
 	stun_timer = duration
+	CHARACTER_HURT_AUDIO.play_dizzy_at(self)
 	is_dashing = false
 	dash_timer = 0.0
 	is_normal_blocking = false
