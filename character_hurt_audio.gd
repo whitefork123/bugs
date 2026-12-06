@@ -27,11 +27,11 @@ static func play_dizzy_at(character: Node2D):
 	_play_audio_at(character, DIZZY_AUDIO)
 
 
-static func play_stream_at(character: Node2D, stream: AudioStream):
-	_play_audio_at(character, stream)
+static func play_stream_at(character: Node2D, stream: AudioStream, volume_db: float = 0.0):
+	_play_audio_at(character, stream, volume_db)
 
 
-static func _play_audio_at(character: Node2D, stream: AudioStream):
+static func _play_audio_at(character: Node2D, stream: AudioStream, volume_db: float = 0.0):
 	if not is_instance_valid(character) or not character.is_inside_tree():
 		return
 
@@ -42,6 +42,7 @@ static func _play_audio_at(character: Node2D, stream: AudioStream):
 	var audio_player = AudioStreamPlayer2D.new()
 	audio_player.stream = stream
 	audio_player.bus = "SFX"
+	audio_player.volume_db = volume_db
 	scene.add_child(audio_player)
 	audio_player.global_position = character.global_position
 	audio_player.finished.connect(audio_player.queue_free)

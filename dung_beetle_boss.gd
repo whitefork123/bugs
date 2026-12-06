@@ -28,6 +28,7 @@ const PHASE_TWO_SPIN_DAMAGE = 18
 const PHASE_TWO_BLAST_DAMAGE = 26
 const PHASE_TWO_CHARGE_SPEED = 600.0
 const PHASE_TWO_CHARGE_DAMAGE = 24
+const PHASE_TWO_SFX_VOLUME_DB = 6.0
 const ARENA_LEFT_INNER = 3320.0
 const ARENA_RIGHT_INNER = 4280.0
 const DUNG_BALL_PROJECTILE_SCENE = preload("res://dung_ball_projectile.tscn")
@@ -378,7 +379,9 @@ func _process_phase_two_special(delta):
 					"leap_warning":
 						phase_two_special = "leap"
 						phase_two_special_timer = 2.4
-						CHARACTER_HURT_AUDIO.play_stream_at(self, PHASE_TWO_WHOOSH_SOUND)
+						CHARACTER_HURT_AUDIO.play_stream_at(
+							self, PHASE_TWO_WHOOSH_SOUND, PHASE_TWO_SFX_VOLUME_DB
+						)
 						var horizontal_distance = phase_two_special_target.x - global_position.x
 						var flight_time = 2.0 * absf(PHASE_TWO_LEAP_SPEED) / GRAVITY
 						velocity.x = clampf(
@@ -391,7 +394,9 @@ func _process_phase_two_special(delta):
 					"spin_warning":
 						phase_two_special = "spin"
 						phase_two_special_timer = PHASE_TWO_SPIN_DURATION
-						CHARACTER_HURT_AUDIO.play_stream_at(self, PHASE_TWO_WHOOSH_SOUND)
+						CHARACTER_HURT_AUDIO.play_stream_at(
+							self, PHASE_TWO_WHOOSH_SOUND, PHASE_TWO_SFX_VOLUME_DB
+						)
 						_set_action("spin")
 					"ground_slam_warning":
 						phase_two_special = "ground_slam"
@@ -403,7 +408,9 @@ func _process_phase_two_special(delta):
 						_set_action("big_blast")
 					"charge_warning":
 						phase_two_special = "charge"
-						CHARACTER_HURT_AUDIO.play_stream_at(self, PHASE_TWO_WHOOSH_SOUND)
+						CHARACTER_HURT_AUDIO.play_stream_at(
+							self, PHASE_TWO_WHOOSH_SOUND, PHASE_TWO_SFX_VOLUME_DB
+						)
 						phase_two_special_timer = clampf(
 							absf(phase_two_charge_end_x - global_position.x)
 								/ PHASE_TWO_CHARGE_SPEED + 0.08,
@@ -444,7 +451,9 @@ func _process_phase_two_special(delta):
 		"leap_burst":
 			_set_action("jump_burst")
 			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
-				CHARACTER_HURT_AUDIO.play_stream_at(self, PHASE_TWO_GROUND_IMPACT_SOUND)
+				CHARACTER_HURT_AUDIO.play_stream_at(
+					self, PHASE_TWO_GROUND_IMPACT_SOUND, PHASE_TWO_SFX_VOLUME_DB
+				)
 				_damage_phase_two_area(global_position, 155.0, PHASE_TWO_LEAP_DAMAGE)
 				phase_two_attack_fired = true
 			if phase_two_special_timer <= 0.0:
@@ -461,7 +470,9 @@ func _process_phase_two_special(delta):
 		"ground_slam":
 			_set_action("ground_slam")
 			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 4.0:
-				CHARACTER_HURT_AUDIO.play_stream_at(self, PHASE_TWO_GROUND_IMPACT_SOUND)
+				CHARACTER_HURT_AUDIO.play_stream_at(
+					self, PHASE_TWO_GROUND_IMPACT_SOUND, PHASE_TWO_SFX_VOLUME_DB
+				)
 				_damage_phase_two_area(global_position, 140.0, PHASE_TWO_GROUND_SLAM_DAMAGE)
 				_fire_phase_two_cross()
 				phase_two_attack_fired = true
@@ -471,7 +482,9 @@ func _process_phase_two_special(delta):
 		"blast":
 			_set_action("big_blast")
 			if not phase_two_attack_fired and animation_time >= PHASE_TWO_FRAME_DURATION * 2.0:
-				CHARACTER_HURT_AUDIO.play_stream_at(self, PHASE_TWO_EXPLOSION_SOUND)
+				CHARACTER_HURT_AUDIO.play_stream_at(
+					self, PHASE_TWO_EXPLOSION_SOUND, PHASE_TWO_SFX_VOLUME_DB
+				)
 				_damage_phase_two_area(phase_two_special_target, 155.0, PHASE_TWO_BLAST_DAMAGE)
 				phase_two_attack_fired = true
 			if phase_two_special_timer <= 0.0:
