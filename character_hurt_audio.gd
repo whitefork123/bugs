@@ -27,6 +27,10 @@ static func play_dizzy_at(character: Node2D):
 	_play_audio_at(character, DIZZY_AUDIO)
 
 
+static func play_stream_at(character: Node2D, stream: AudioStream):
+	_play_audio_at(character, stream)
+
+
 static func _play_audio_at(character: Node2D, stream: AudioStream):
 	if not is_instance_valid(character) or not character.is_inside_tree():
 		return
